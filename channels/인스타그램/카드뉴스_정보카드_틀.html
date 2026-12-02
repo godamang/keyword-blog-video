@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1080">
+<title>정보 카드형 카드뉴스 틀</title>
+<!-- 정보 카드형 카드뉴스 틀. 1080×1350, 주소 끝 #1~#8.
+     카드 데이터(window.CARDS)는 automation/media_build.py info_card_data()가 원고.md에서 만든다.
+     기본값: 8장 · 쪽수 없음 · 크림·남색 · 로고는 모든 장 아래 가운데, 전화번호는 마지막 장에만 · 글자는 이 틀이 찍고 그림은 OpenAI 그림.
+     릴스 화면(#Np)도 이 틀 — 같은 카드에서 아래 로고 줄만 뺀다. 자막·로고·전화번호는 영상이 카드 아래에 넣는다. -->
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  @font-face { font-family: "GmarketSans"; font-weight: 700; src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff") format("woff"); }
+  :root { --navy: #232a52; --deep: #10163a; --sun: #f3d34a; --sun-soft: #fff4c2; --cream: #f8f6ea; --blue: #2457d6; --soft: #5b6185; --line: #dcd8c4; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--cream); font-family: "Gothic A1", sans-serif; color: var(--navy); word-break: keep-all; overflow-wrap: break-word; }
+  .card { width: 1080px; height: 1350px; padding: 80px 84px 150px; display: flex; flex-direction: column; position: relative; }
+  .tag { flex: none; align-self: flex-start; padding: 12px 26px; border-radius: 40px; background: var(--navy); color: #fff; font-weight: 900; font-size: 32px; letter-spacing: -0.5px; }
+  h1 { flex: none; font-family: "GmarketSans", "Gothic A1", sans-serif; font-weight: 700; font-size: 80px; line-height: 1.2; letter-spacing: -3px; margin-top: 26px; color: var(--deep); }
+  h1 em, h1 b { font-style: normal; color: var(--blue); background: linear-gradient(transparent 70%, var(--sun) 70%); padding: 0 4px; }
+  h1 .blue { color: var(--blue); }
+  .sub { flex: none; font-size: 36px; font-weight: 700; color: var(--soft); margin-top: 18px; line-height: 1.45; }
+  /* 그림은 자르지 않고 통째로 넣는다 — 칸 513 = 너비 912의 16:9. 칸이 줄어들면 그림도 비율대로 작아진다(contain) */
+  .pic { flex: 0 1 auto; min-height: 230px; height: 513px; margin-top: 30px; border-radius: 28px; overflow: hidden; border: 4px solid var(--navy); background: #faf6ec; }   /* 남는 칸은 그림 바탕과 같은 크림색 */
+  .pic img { width: 100%; height: 100%; object-fit: contain; object-position: center; display: block; }
+  .pic.photo img { object-fit: contain; }   /* 실제 사진도 자르지 않는다 */
+  .list { flex: none; margin-top: 26px; display: flex; flex-direction: column; gap: 14px; }
+  .row { display: flex; align-items: center; gap: 22px; background: #fff; border: 3px solid var(--line); border-radius: 22px; padding: 16px 24px; font-size: 36px; font-weight: 700; line-height: 1.35; letter-spacing: -0.5px; }
+  .row .ck { flex: none; width: 50px; height: 50px; border-radius: 50%; background: var(--navy); color: var(--sun); font-size: 32px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  .row b, .row em { font-style: normal; color: var(--blue); }
+  .row.q { background: var(--sun-soft); border-color: var(--sun); }
+  .row.q .ck { background: var(--sun); color: var(--navy); }
+  .tip { flex: none; margin-top: auto; display: flex; align-items: center; gap: 18px; font-size: 34px; font-weight: 700; color: var(--navy); border-top: 3px dashed var(--line); padding-top: 22px; }
+  .tip .i { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--sun); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 30px; }
+  .tip b, .tip em { font-style: normal; color: var(--blue); }
+  .foot { position: absolute; left: 0; right: 0; bottom: 28px; display: flex; align-items: center; justify-content: center; gap: 26px; }
+  .foot img { height: 99px; }   /* 릴스 로고(너비 470)와 같은 크기 */
+  .foot .bar { width: 3px; height: 70px; background: var(--navy); }
+  .foot .tel { font-family: "GmarketSans", "Gothic A1", sans-serif; font-weight: 700; font-size: 60px; color: var(--deep); letter-spacing: -1px; }
+  /* 숫자 카드 — 블로그에 있는 숫자만 */
+  .nums { flex: none; margin-top: 40px; display: grid; gap: 22px; }
+  .num { background: #fff; border: 4px solid var(--navy); border-radius: 28px; padding: 30px 10px 26px; text-align: center; box-shadow: 0 10px 0 var(--sun); min-width: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
+  .num .k { font-size: 36px; font-weight: 900; color: var(--soft); }
+  .num .v { font-family: "GmarketSans", "Gothic A1", sans-serif; font-weight: 700; font-size: 130px; line-height: 1.05; color: var(--blue); margin-top: 10px; white-space: nowrap; }
+  .num .v small { font-size: max(0.36em, 30px); color: var(--navy); margin-left: 4px; }
+  /* 숫자가 없는 글(예: '네 개의 가족 재단')은 큰 숫자 글씨 대신 작은 글씨로 줄을 바꿔 쓴다 (2026-12-02) */
+  .num .v.t { font-size: 56px; line-height: 1.25; white-space: normal; word-break: keep-all; letter-spacing: -1px; }
+  .note { flex: none; margin-top: 30px; font-size: 32px; font-weight: 700; color: var(--soft); line-height: 1.5; background: #fff; border-radius: 20px; padding: 22px 28px; border: 3px solid var(--line); }
+  .note b { color: var(--navy); }
+  /* 비교 카드 */
+  .vs { flex: none; margin-top: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .vs > div { border-radius: 24px; padding: 28px 28px 30px; font-size: 36px; font-weight: 700; line-height: 1.4; }
+  .vs .a { background: #fff; border: 3px solid var(--line); color: var(--soft); }
+  .vs .b { background: var(--navy); color: #fff; }
+  .vs h3 { font-size: 34px; font-weight: 900; margin-bottom: 12px; }
+  .vs .b h3 { color: var(--sun); }
+  /* 표지·마지막 장 */
+  .card.dark { background: var(--navy); color: #fff; }
+  .dark h1 { color: #fff; }
+  .dark h1 em, .dark h1 b { color: var(--sun); background: none; }
+  .dark .sub { color: #d7d9e8; }
+  .dark .tag { background: var(--sun); color: var(--navy); }
+  .dark .pic { border-color: var(--sun); flex-grow: 1; }
+  .dark .row { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.18); color: #fff; }
+  .dark .row .ck { background: var(--sun); color: var(--navy); }
+  .dark .row b, .dark .row em { color: var(--sun); }
+  .dark .tip { color: #fff; border-top-color: rgba(255,255,255,.25); }
+  .dark .tip b, .dark .tip em { color: var(--sun); }
+  .dark .foot { background: var(--cream); bottom: 0; height: 175px; }
+  .dark .card, .card.dark { padding-bottom: 185px; }   /* 마지막 카드는 아래 크림색 로고 칸(175)이 있어 글이 가리지 않게 */
+  .plain .foot { display: none; }   /* 릴스 화면: 로고 줄은 영상이 자막 아래에 넣는다 */
+  /* 마지막 글과 아래 끝 사이 빈칸을 줄이고 그 자리를 그림이 쓴다 */
+  .plain .card { padding-bottom: 46px; }
+  .plain .pic { flex-grow: 1; max-height: 470px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+// 카드 하나 = {kind: "dark"|"", tag, h, sub, img, photo, q:[], li:[], nums:[{k,v,u}], note, vs:[{h,t},{h,t}], tip, logo, tel}
+// 글자 안의 강조(<b>, <em>, <span class="blue">)는 media_build 가 원고의 **·__ 로 만들어 넣는다.
+const CARDS = window.CARDS || [];
+const n = Math.max(1, Math.min(CARDS.length, parseInt(location.hash.slice(1), 10) || 1));
+if (location.hash.endsWith("p")) document.documentElement.classList.add("plain");
+const c = CARDS[n - 1];
+const row = (t, q) => `<div class="row${q ? " q" : ""}"><span class="ck">${q ? "?" : "✓"}</span><span>${t}</span></div>`;
+const parts = !c ? [] : [
+  c.tag ? `<span class="tag">${c.tag}</span>` : "",
+  `<h1>${c.h || ""}</h1>`,
+  c.sub ? `<p class="sub">${c.sub}</p>` : "",
+  c.nums && c.nums.length ? `<div class="nums" style="grid-template-columns:repeat(${c.nums.length},minmax(0,1fr))">${c.nums.map(x =>
+      `<div class="num"><div class="k">${x.k}</div><div class="v${/\d/.test(x.v) ? "" : " t"}">${x.v}${x.u ? `<small>${x.u}</small>` : ""}</div></div>`).join("")}</div>` : "",
+  c.note ? `<p class="note">${c.note}</p>` : "",
+  c.img ? `<div class="pic${c.photo ? " photo" : ""}"${c.nums && c.nums.length ? ' style="height:280px"' : ""}><img src="${c.img}" alt=""></div>` : "",
+  c.q && c.q.length ? `<div class="list">${c.q.map(x => row(x, true)).join("")}</div>` : "",
+  c.vs && c.vs.length === 2 ? `<div class="vs"><div class="a"><h3>${c.vs[0].h}</h3>${c.vs[0].t}</div><div class="b"><h3>${c.vs[1].h}</h3>${c.vs[1].t}</div></div>` : "",
+  c.li && c.li.length ? `<div class="list">${c.li.map(x => row(x)).join("")}</div>` : "",
+  c.tip ? `<div class="tip"><span class="i">!</span><span>${c.tip}</span></div>` : "",
+  `<div class="foot">${c.logo ? `<img src="${c.logo}" alt="로고">` : ""}${c.tel ? `<span class="bar"></span><span class="tel">${c.tel}</span>` : ""}</div>`,
+];
+document.getElementById("root").innerHTML = c ? `<section class="card ${c.kind || ""}">${parts.join("")}</section>` : "";
+// 표지에 그림만 있고 글이 짧으면 그림이 남은 자리를 채운다 (.dark .pic flex-grow). 그림이 없으면 아무것도 하지 않는다.
+// 제목은 2줄까지만 — 3줄이 되면 그림이 줄어드니 글자를 조금씩 줄여 2줄에 맞춘다
+document.querySelectorAll("h1").forEach(h => {
+  for (let px = 80; px >= 56; px -= 2) {
+    h.style.fontSize = px + "px";
+    if (h.getBoundingClientRect().height <= px * 1.2 * 2 + 4) break;
+  }
+});
+// 숫자 칸 — 숫자가 칸보다 넓으면 글씨를 칸에 맞게 줄인다 (화면 밖으로 넘치지 않게, 2026-12-02)
+const fitNums = () => document.querySelectorAll(".num .v").forEach(v => {
+  v.style.fontSize = "";
+  let px = parseFloat(getComputedStyle(v).fontSize);
+  while (px > 30 && v.scrollWidth > v.clientWidth + 1) { px -= 2; v.style.fontSize = px + "px"; }
+});
+fitNums();
+if (document.fonts) document.fonts.ready.then(fitNums);
+</script>
+</body>
+</html>

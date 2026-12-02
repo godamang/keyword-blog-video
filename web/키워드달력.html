@@ -1,0 +1,2625 @@
+<title>키워드로 블로그·영상 만들기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* 레이아웃: 맨 위 제목, 그 아래 ① 키워드 → ② 글 방향 → ③ 제목·본문 → 이어 만들기 → 그림·영상 */
+:root {
+  --ink: #1d2433;
+  --ink-soft: #5a6478;
+  --paper: #f6f7fa;
+  --card: #ffffff;
+  --line: #dfe3ec;
+  --sun: #f2b705;
+  --sun-ink: #6b4f00;
+  --sun-wash: #fff4cc;
+  --a: #2f6fdb; --a-wash: #e6eefc;
+  --b: #7a4fd1; --b-wash: #efe8fb;
+  --c: #138a5e; --c-wash: #e2f5ec;
+  --warn: #b5541c; --warn-wash: #fcebe0;
+  --display: "Gothic A1", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ink: #e8ebf2; --ink-soft: #a1aabd; --paper: #12161f; --card: #1a202c; --line: #2c3444;
+    --sun: #f5c431; --sun-ink: #ffe08a; --sun-wash: #3a3112;
+    --a: #7ea8f2; --a-wash: #1c2a44; --b: #b497ec; --b-wash: #2a2142;
+    --c: #5ccb9c; --c-wash: #15322a; --warn: #f0a173; --warn-wash: #3b2518;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #e8ebf2; --ink-soft: #a1aabd; --paper: #12161f; --card: #1a202c; --line: #2c3444;
+  --sun: #f5c431; --sun-ink: #ffe08a; --sun-wash: #3a3112;
+  --a: #7ea8f2; --a-wash: #1c2a44; --b: #b497ec; --b-wash: #2a2142;
+  --c: #5ccb9c; --c-wash: #15322a; --warn: #f0a173; --warn-wash: #3b2518;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper); color: var(--ink); font-family: var(--body);
+  font-size: 15px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 32px 56px; display: flex; flex-direction: column; gap: 28px; }
+
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(28px, 5vw, 40px); line-height: 1.2; margin: 0; text-wrap: balance; }
+h1 mark { background: linear-gradient(transparent 55%, var(--sun) 55%); color: inherit; padding: 0 2px; }
+.lede { margin: 0; color: var(--ink-soft); max-width: 62ch; }
+
+button:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+
+.writer { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px; }
+.writer h3 { font-family: var(--display); font-size: 20px; margin: 0; }
+.writer .hint { margin: 0; color: var(--ink-soft); font-size: 14px; }
+.picked-topic { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 10px; background: var(--paper); border: 1px solid var(--line); }
+.picked-topic strong { font-size: 17px; }
+.picked-topic .meta { font-size: 13px; color: var(--ink-soft); }
+.writer label { font-weight: 600; font-size: 14px; }
+.writer textarea {
+  width: 100%; min-height: 84px; resize: vertical; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: 400 14px/1.6 var(--body);
+}
+.writer textarea:focus-visible { outline: 3px solid var(--sun); outline-offset: 1px; }
+.writer input.text-in {
+  width: 100%; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: 400 14px/1.6 var(--body);
+}
+.writer input.text-in:focus-visible { outline: 3px solid var(--sun); outline-offset: 1px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.actions button {
+  border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 8px;
+  padding: 10px 14px; font: 600 14px/1 var(--body); cursor: pointer;
+}
+.actions button.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.actions button:disabled { opacity: .45; cursor: not-allowed; }
+.status { font-size: 13px; color: var(--ink-soft); }
+.stats { display: flex; flex-wrap: wrap; gap: 8px; }
+.stat { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.stat.ok { background: var(--c-wash); color: var(--c); border-color: transparent; }
+.stat.off { background: var(--warn-wash); color: var(--warn); border-color: transparent; }
+.draft {
+  white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; margin: 0;
+  padding: 18px; border-radius: 10px; background: var(--paper); border: 1px solid var(--line);
+  font: 400 15px/1.8 var(--body); max-height: 70vh; overflow-y: auto;
+}
+.draft:empty { display: none; }
+.review-note { margin: 0; font-size: 13px; color: var(--ink-soft); }
+.writer.direct { border: 2px solid var(--sun); }
+.title-pick { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 10px; border: 1px solid var(--sun); }
+.radios.col { flex-direction: column; }
+.title-memo { min-height: 64px; }
+.progress { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 10px; border: 1px dashed var(--sun); background: var(--sun-wash); }
+.prog-steps { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; }
+.prog { color: var(--ink-soft); }
+.prog.done { color: var(--ink); }
+.prog.run { color: var(--sun-ink); font-weight: 600; }
+.progress small { color: var(--ink-soft); }
+@media (prefers-reduced-motion: no-preference) { .prog.run { animation: prog-blink 1.2s ease-in-out infinite; } }
+@keyframes prog-blink { 50% { opacity: .45; } }
+.title-table-wrap { overflow-x: auto; }
+.title-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.title-table th, .title-table td { padding: 8px 6px; border-bottom: 1px solid var(--line, #ddd); text-align: left; vertical-align: top; }
+.title-table th { font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
+.title-table td.n, .title-table td.len { white-space: nowrap; color: var(--ink-soft); }
+.title-table tr:has(:checked) td { background: var(--sun-wash); color: var(--sun-ink); }
+.title-table label { display: block; cursor: pointer; }
+.title-table td small { display: block; font-size: 12px; color: var(--ink-soft); }
+.title-table td.ai { white-space: nowrap; font-size: 12px; font-weight: 600; }
+.title-table tr.ai-openai td.ai { color: #c15f3c; }
+.ai-tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 6px; margin-right: 6px; color: #fff; background: #c15f3c; }
+.cmp-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.cmp-col { border: 1px solid var(--line, #ddd); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cmp-col.openai { border-color: #c15f3c; }
+.cmp-col pre { white-space: pre-wrap; word-break: keep-all; max-height: 360px; overflow: auto; margin: 0; font: inherit; font-size: 14px; line-height: 1.6; }
+
+.radios.col label { width: 100%; }
+.best-title { padding: 12px 14px; border-radius: 10px; background: var(--sun-wash); color: var(--ink); font-size: 16px; font-weight: 600; }
+.best-title small { display: block; margin-top: 4px; font-size: 13px; font-weight: 400; color: var(--ink-soft); }
+.writer.direct input#d-kw { font-size: 17px; font-weight: 600; }
+
+/* 이어 만들기: 블로그 글 → 릴스·유튜브 */
+.fu-body[aria-disabled="true"] { opacity: .5; pointer-events: none; }
+.chan-panel { display: flex; flex-direction: column; gap: 14px; }
+.chan-panel[hidden] { display: none; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.radios { display: flex; flex-wrap: wrap; gap: 8px; }
+.radios label {
+  display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--paper); font-weight: 500; font-size: 14px; flex: 1 1 180px;
+}
+.radios label:has(:checked) { border-color: var(--sun); background: var(--sun-wash); color: var(--sun-ink); }
+.radios input { margin-top: 3px; }
+.radios small { display: block; font-weight: 400; color: var(--ink-soft); font-size: 12px; }
+.radios label:has(:checked) small { color: inherit; }
+.from-blog { font-size: 13px; padding: 10px 12px; border-radius: 10px; background: var(--c-wash); color: var(--c); }
+@media (prefers-reduced-motion: no-preference) {
+
+  @keyframes rise { from { transform: translateY(4px); } to { transform: none; } }
+}
+
+/* 새 화면(2026-10-27): 블로그 한 줄 흐름 + 나머지는 접기 */
+.step-no { display: inline-grid; place-items: center; width: 26px; height: 26px; margin-right: 8px; border-radius: 50%;
+  background: var(--sun); color: #2a2000; font: 800 14px/1 var(--display); vertical-align: 2px; }
+details.fold { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0 18px; }
+details.fold > summary { cursor: pointer; padding: 14px 0; font: 700 16px/1.4 var(--display); list-style: none; display: flex; gap: 8px; align-items: center; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::before { content: "▸"; color: var(--ink-soft); transition: transform .15s; }
+details.fold[open] > summary::before { transform: rotate(90deg); }
+details.fold > summary small { font: 400 13px/1.4 var(--body); color: var(--ink-soft); }
+details.fold[open] { padding-bottom: 18px; }
+details.fold > .fold-body { display: flex; flex-direction: column; gap: 14px; }
+.media-log { max-height: 220px; }
+.edit-box { display: flex; flex-direction: column; gap: 10px; }
+.edit-box textarea { font: inherit; line-height: 1.7; min-height: 420px; }
+.open-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.open-row button { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 10px; padding: 7px 12px; cursor: pointer; font: inherit; font-size: 14px; }
+
+.thumb-box { border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.thumb-box h4 { margin: 0; font-size: 15px; }
+.thumb-cands { display: flex; flex-wrap: wrap; gap: 8px; }
+.thumb-cands button { border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 6px 12px; cursor: pointer; font: inherit; color: var(--ink); }
+.thumb-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; max-height: 420px; overflow-y: auto; padding: 4px; border: 1px solid var(--line); border-radius: 10px; }
+.photo-grid button { position: relative; padding: 0; border: 3px solid transparent; border-radius: 8px; background: none; cursor: pointer; aspect-ratio: 1; overflow: hidden; }
+.photo-grid button img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-grid button.on { border-color: var(--a); box-shadow: 0 0 0 2px var(--a-wash); }
+.photo-grid button small { position: absolute; left: 4px; bottom: 4px; background: rgba(0,0,0,.65); color: #fff; font-size: 11px; padding: 1px 5px; border-radius: 6px; }
+.thumb-fields label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ink-soft); }
+
+.media-group { display: flex; flex-direction: column; gap: 8px; }
+.media-group h4 { margin: 6px 0 0; font-size: 15px; }
+.media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.media-grid a { display: block; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--paper); }
+.media-grid img { display: block; width: 100%; height: auto; }
+.media-grid.wide { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+#media-out video { width: 100%; max-width: 720px; border-radius: 10px; background: #000; }
+
+details.inner > summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+details.inner[open] > summary { margin-bottom: 10px; }
+details.inner > .field + .field { margin-top: 12px; }
+details.fold .writer { border: 0; padding: 0; background: transparent; }
+.own-title-box { border-top: 1px dashed var(--line); padding-top: 14px; }
+.chat-wrap { display: flex; flex-direction: column; gap: 10px; }
+.chat-log { display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); }
+.chat-log:empty { display: none; }
+.chat-msg { white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; padding: 8px 12px; border-radius: 10px; font: 400 14px/1.6 var(--body); max-width: 92%; }
+.chat-msg.me { align-self: flex-end; background: var(--sun-wash); }
+.chat-msg.ai { align-self: flex-start; background: var(--card); border: 1px solid var(--line); }
+.chat-msg b { display: block; font-size: 12px; color: var(--ink-soft); margin-bottom: 2px; }
+.extras-title { margin: 8px 0 -14px; font-size: 13px; font-weight: 600; color: var(--ink-soft); letter-spacing: .04em; }
+
+/* 그림 창 */
+#pic-pop { width: min(1100px, 94vw); max-height: 92vh; overflow: auto; border: 1px solid var(--line); border-radius: 14px; padding: 18px; background: var(--paper); }
+#pic-pop::backdrop { background: rgba(20, 24, 50, .55); }
+#pic-pop .pic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 10px 0; }
+#pic-pop figure { margin: 0; border: 2px solid var(--line); border-radius: 10px; overflow: hidden; cursor: pointer; position: relative; }
+#pic-pop figure.on { border-color: #2f5bd8; box-shadow: 0 0 0 3px rgba(47, 91, 216, .25); }
+#pic-pop figure img { display: block; width: 100%; height: auto; }
+#pic-pop figcaption { font-size: 13px; padding: 4px 8px; display: flex; justify-content: space-between; gap: 6px; }
+#pic-pop figcaption a { font-size: 12px; }
+#pic-pop .pic-grid h4 { grid-column: 1 / -1; margin: 8px 0 0; font-size: 15px; }
+#pic-x { position: sticky; top: 0; float: right; z-index: 2; font-size: 20px; line-height: 1; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+#pic-big { display: block; max-width: 100%; max-height: 60vh; margin: 0 auto 10px; border-radius: 10px; }
+.phone-view { max-width: 390px; margin: 8px auto 10px; padding: 22px 18px 26px; background: #fff; color: #222;
+  border: 10px solid #222; border-radius: 28px; max-height: 640px; overflow-y: auto; font-family: "Noto Sans KR", "Malgun Gothic", sans-serif; word-break: keep-all; }
+.phone-title { font-size: 20px; font-weight: 700; line-height: 1.45; text-align: left; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid #eee; }
+.phone-view b { color: #111; }
+.app-head h1 { margin: 0; font-size: 28px; }
+.app-head .lede { margin: 4px 0 0; color: var(--ink-soft); }
+</style>
+
+<div class="wrap">
+  <header class="app-head"><h1>키워드로 블로그·영상 만들기</h1><p class="lede">키워드 → 블로그 글 → 유튜브 대본·카드뉴스·릴스 → 그림·목소리·영상 → 인스타그램</p></header>
+  <!-- 화면 순서 정리: ① 키워드 → ② 글 방향 메모 → ③ 제목 → 본문. 버튼·칸 id는 그대로 -->
+  <section class="writer direct" id="direct" aria-labelledby="direct-title">
+    <h3 id="direct-title"><span class="step-no">1</span>키워드 넣기</h3>
+    <div class="field">
+      <label for="d-kw">키워드</label>
+      <input type="text" id="d-kw" class="text-in" placeholder="쉼표로 나눠 3개까지" autocomplete="off">
+      <button type="button" id="d-pick-top" hidden disabled>키워드로 제목 만들기</button>
+    </div>
+  </section>
+
+  <section class="writer" id="direction" aria-labelledby="direction-title">
+    <h3 id="direction-title"><span class="step-no">2</span>글 방향 정하기 <small>(모두 선택 — 비워 두면 알아서 정해요)</small></h3>
+    <details class="inner" id="chat-box" open>
+      <summary>사용자 생각을 OpenAI와 대화로 정리하기 <small>말로 풀어 보면 글 방향이 잡혀요</small></summary>
+      <div class="chat-wrap">
+        <p class="hint">쓰고 싶은 이야기를 편하게 적어 보세요. OpenAI가 인터넷에서 사람들이 실제로 묻는 질문을 찾아 보여 주고 주제를 추천해요. 앞 대화를 이어서 봐요(새로고침하면 대화창은 비워져요). 다 정했으면 '이 대화를 글 방향 메모로 정리'를 누르면 아래 '본문에 넣고 싶은 내용' 칸에 들어가요. 오늘 나눈 대화는 content/대화/ 폴더에 저장돼요.</p>
+        <div class="chat-log" id="chat-log" aria-live="polite"></div>
+        <textarea id="chat-in" class="title-memo" placeholder="예) 이 키워드로 사람들이 가장 궁금해하는 게 뭐예요?&#10;(Ctrl+Enter로 보내기)" autocomplete="off"></textarea>
+        <div class="actions" id="chat-actions">
+          <span>대화 상대: OpenAI</span>
+          <button type="button" class="primary" id="chat-send">보내기</button>
+          <button type="button" id="chat-stop" hidden>멈추기</button>
+          <button type="button" id="chat-to-memo">이 대화를 글 방향 메모로 정리</button>
+          <button type="button" id="chat-clear">대화 지우기</button>
+          <span class="status" id="chat-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </details>
+    <div class="field">
+      <label for="d-title-memo">제목에 넣고 싶은 내용 <small>여기 적은 실적·숫자는 제목 후보 모두에 들어가요</small></label>
+      <textarea id="d-title-memo" class="title-memo" placeholder="예) 처음 시작하는 사람도 괜찮냐는 내용으로&#10;예) 공고에 나온 숫자를 제목에 쓰고 싶어요" autocomplete="off"></textarea>
+    </div>
+    <div class="field">
+      <label for="d-body-memo">본문에 넣고 싶은 내용 <small>여기 적은 방향대로 본문을 써요. 한 줄에 하나씩 적으면 빠짐없이 넣어요</small></label>
+      <textarea id="d-body-memo" class="title-memo" placeholder="예) 처음 하는 사람도 기초부터 시작할 수 있다는 것을 중심으로&#10;예) 실제로 있었던 이야기 넣기&#10;예) 내 생각 한 가지 넣기" autocomplete="off"></textarea>
+    </div>
+    <div class="field">
+      <label for="memo">그 밖에 꼭 넣을 실제 이야기 <small>사진이 있는 사례 등</small></label>
+      <textarea id="memo" class="title-memo" placeholder="예) 직접 찍은 사진 3장 있음" autocomplete="off"></textarea>
+    </div>
+    <details class="inner">
+      <summary>주제·검색 단계 직접 정하기 (선택 — 비워 두면 알아서 정해요)</summary>
+    <div class="field">
+      <label for="d-topic">쓰고 싶은 주제·각도 (선택)</label>
+      <input type="text" id="d-topic" class="text-in" placeholder="비워 두면 키워드를 보고 가장 맞는 주제를 정해요" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>검색 단계</label>
+      <div class="radios" id="d-stage">
+        <label><input type="radio" name="d-stage" value="auto" checked><span>자동 판단<small>키워드를 보고 A·B·C 중에서 정해요</small></span></label>
+        <label><input type="radio" name="d-stage" value="A"><span>A 인지<small>왜 필요한지 묻는 단계</small></span></label>
+        <label><input type="radio" name="d-stage" value="B"><span>B 비교<small>방법·시기·과정을 비교하는 단계</small></span></label>
+        <label><input type="radio" name="d-stage" value="C"><span>C 선택<small>어디서 할지 고르는 단계</small></span></label>
+      </div>
+    </div>
+    </details>
+    <div class="actions">
+      <button type="button" class="primary" id="d-pick" disabled>제목 후보 만들기</button>
+      <span class="status" id="d-status" aria-live="polite"></span>
+    </div>
+    <div class="field own-title-box">
+      <label for="d-title"><b>또는</b> 내가 정한 제목으로 바로 본문 쓰기 <small>제목 후보 단계를 건너뛰어요. 위 메모도 그대로 반영돼요. 키워드 칸이 비면 제목 맨 앞 말을 키워드로 써요</small></label>
+      <input type="text" id="d-title" class="text-in" placeholder="" autocomplete="off">
+      <div class="actions"><button type="button" class="primary" id="d-title-go">이 제목으로 바로 본문 쓰기</button></div>
+    </div>
+  </section>
+
+  <section class="writer" id="writer" aria-labelledby="writer-title">
+    <h3 id="writer-title"><span class="step-no">3</span>제목 고르고 본문 쓰기</h3>
+    <div class="picked-topic" id="picked">
+      <strong id="picked-title">위에서 키워드를 넣고 ‘제목 후보 만들기’를 누르면 여기서 이어서 써요</strong>
+      <span class="meta" id="picked-meta">고른 키워드와 주제가 여기에 나옵니다.</span>
+    </div>
+    <div class="actions">
+      <button type="button" class="primary" id="go" hidden disabled>① 제목 만들기</button>
+      <button type="button" id="stop" hidden>멈추기</button>
+      <span class="status" id="status" aria-live="polite"></span>
+    </div>
+    <div class="progress" id="progress-titles" hidden></div>
+    <div class="title-pick" id="title-pick" hidden>
+      <label>제목 고르기 — 1번이 가장 강력한 제목이에요</label>
+      <div class="title-table-wrap" id="title-list"></div>
+      <label for="title-redo">마음에 드는 제목이 없으면 — 방향을 적고 다시 만들기</label>
+      <textarea id="title-redo" class="title-memo" placeholder="예) 질문형 말고 숫자로 답하는 제목으로 / 더 쉬운 말로" autocomplete="off"></textarea>
+      <div class="actions"><button type="button" id="redo-titles">이 메모로 제목 다시 만들기</button></div>
+      <div class="progress" id="progress-redo" hidden></div>
+      <label for="title-edit">이 제목으로 본문을 써요 (직접 고쳐도 돼요)</label>
+      <input type="text" id="title-edit" class="text-in" autocomplete="off">
+      <div class="actions"><button type="button" class="primary" id="go-body" disabled>이 제목으로 본문 쓰기</button></div>
+      <div class="progress" id="progress-body" hidden></div>
+    </div>
+    <div class="best-title" id="best-title" hidden></div>
+    <div class="stats" id="stats" hidden></div>
+    <!-- 복사 버튼은 다 쓴 글 바로 위에 -->
+    <div class="actions">
+      <button type="button" id="copy-title" disabled>제목 복사</button>
+      <button type="button" class="primary" id="copy" disabled>본문 복사 (네이버에 바로 붙여 넣기)</button>
+      <button type="button" id="copy-tags" disabled>해시태그 복사</button>
+    </div>
+    <!-- 사용자가 본문을 직접 고친다 -->
+    <div class="edit-box" id="edit-box" hidden>
+      <label for="edit-text"><b>본문</b> — 여기서 바로 고치고 '본문 저장'을 누르세요. 복사·썸네일·유튜브 대본이 모두 이 글로 만들어져요.</label>
+      <textarea id="edit-text" class="text-in" rows="24" autocomplete="off"></textarea>
+      <div class="actions">
+        <button type="button" class="primary" id="edit-save">본문 저장</button>
+        <span class="status" id="edit-status" aria-live="polite"></span>
+      </div>
+    </div>
+    <pre class="draft" id="draft"></pre>
+    <p class="review-note">초안입니다. 블로그에 올리기 전에 사용자가 사실을 확인하고, "[확인 필요]" 표시가 있는 곳을 채워 주세요.</p>
+  </section>
+
+  <p class="extras-title">필요할 때만 펼쳐 보세요</p>
+
+  <details class="fold" open>
+    <summary>같은 주제로 유튜브 · 카드뉴스 · 릴스 만들기 <small>블로그 글을 다 쓴 뒤</small></summary>
+    <div class="fold-body">
+  <section class="writer followup" id="followup" aria-labelledby="followup-title">
+    <h3 id="followup-title">같은 주제로 이어 만들기 — 유튜브 · 카드뉴스 · 릴스</h3>
+    <!-- 사용자가 쓴 제목·본문을 바로 넣고 이어 가기 -->
+    <details class="inner" id="own-box" open>
+      <summary>사용자가 쓴 제목·본문으로 시작하기 <small>위에서 글을 쓰지 않아도 여기서 바로 썸네일·유튜브·카드뉴스·릴스</small></summary>
+      <div class="field"><label for="own-title">제목</label><input class="text-in" id="own-title" placeholder="" autocomplete="off"></div>
+      <div class="field"><label for="own-body">본문</label><textarea id="own-body" class="text-in" rows="14" placeholder="블로그에 올릴 본문을 그대로 붙여 넣으세요. 사진 자리는 [📸 이미지: …] 한 줄로 적어도 돼요." autocomplete="off"></textarea></div>
+      <div class="actions">
+        <button type="button" class="primary" id="own-go">이 글로 진행 (저장)</button>
+        <span class="status" id="own-status" aria-live="polite"></span>
+      </div>
+    </details>
+    <div class="field">
+      <label for="fu-src">바탕 블로그 글 — 최근 2주 글이 남아요 (대본을 만든 글은 "(유튜브 만듦)")</label>
+      <select id="fu-src" class="text-in"><option value="">방금 위에서 쓴 글</option></select>
+    </div>
+    <p class="hint" id="fu-hint">위에서 블로그 글을 쓰거나, 사용자 글을 넣거나, 목록에서 바탕 글을 고르세요.</p>
+    <div class="fu-body" id="fu-body" aria-disabled="true">
+      <div class="from-blog" id="from-blog" hidden></div>
+
+      <div class="thumb-box">
+        <h4>블로그 썸네일</h4>
+        <div class="actions">
+          <button type="button" class="primary" id="bt-go" disabled>썸네일 제목 추천받기 — OpenAI 5개 (블로그·유튜브 같이 씀)</button>
+          <span class="status" id="bt-status" aria-live="polite"></span>
+        </div>
+        <div class="thumb-cands" id="bt-cands"></div>
+        <!-- 썸네일 사진을 사용자가 직접 고른다. 안 고르면 지금처럼 자동 -->
+        <div class="field"><label>썸네일 사진 <small>블로그·유튜브 썸네일에 같이 들어가요. 안 고르면 자동으로 골라요</small></label>
+          <div class="actions">
+            <button type="button" class="primary" id="bt-remake">🔄 썸네일 다시 만들기</button>
+            <button type="button" id="bt-photo-go">사진 직접 고르기</button>
+            <button type="button" id="bt-photo-auto" hidden>자동으로 되돌리기</button>
+            <span class="status" id="bt-photo-status" aria-live="polite">지금: 자동</span>
+          </div>
+          <div class="photo-grid" id="bt-photos" hidden></div>
+        </div>
+        <!-- 고른 제목을 사용자가 마지막으로 고친다 (블로그 제목 고르기와 같은 방식) -->
+        <div id="bt-edit" hidden>
+          <div class="thumb-fields">
+            <label>위 키워드 첫 줄<input class="text-in" id="bt-t1" autocomplete="off"></label>
+            <label>위 키워드 둘째 줄<input class="text-in" id="bt-t2" autocomplete="off"></label>
+            <label>사진 위 제목 첫 줄<input class="text-in" id="bt-h1" autocomplete="off"></label>
+            <label>사진 위 제목 둘째 줄<input class="text-in" id="bt-h2" autocomplete="off"></label>
+          </div>
+          <!-- 유튜브 썸네일 글자: 블로그 썸네일 글자가 자동으로 들어오고, 사용자가 고칠 수 있다 -->
+          <p class="hint">유튜브 썸네일 글자 (위 블로그 글자가 자동으로 들어와요. 고칠 게 있으면 고치세요)</p>
+          <div class="thumb-fields">
+            <label>유튜브 주황 주제 키워드(네이버 둘째 줄과 같음)<input class="text-in" id="yt-tag" readonly autocomplete="off"></label>
+            <label>유튜브 큰 글자 첫 줄(검정)<input class="text-in" id="yt-l1" autocomplete="off"></label>
+            <label>유튜브 큰 글자 둘째 줄(빨강)<input class="text-in" id="yt-l2" autocomplete="off"></label>
+          </div>
+          <!-- 그리기 전에 OpenAI에게 물어보기: 추천을 섞거나 고친 글자를 봐 준다 -->
+          <div class="field"><label for="bt-q">OpenAI에게 물어볼 것 (안 써도 돼요)</label>
+            <input class="text-in" id="bt-q" placeholder="예) 2번 첫 줄이랑 4번 둘째 줄 섞었는데 어때? / 더 궁금하게 하려면?" autocomplete="off"></div>
+          <div class="actions">
+            <button type="button" id="bt-ask">이 글자 어때요? (OpenAI에게 물어보기)</button>
+            <span class="status" id="bt-ask-status" aria-live="polite"></span>
+          </div>
+          <div id="bt-answer" hidden></div>
+          <div class="actions">
+            <button type="button" class="primary" id="bt-make">이 글자로 블로그·유튜브 썸네일 만들기</button>
+            <button type="button" id="bt-stop" hidden>■ 썸네일 만들기 멈추기</button>
+          </div>
+        </div>
+      </div>
+      <div id="bt-out"></div>
+      <div class="chan-panel" id="panel-yt">
+        <p class="hint">블로그 글로 유튜브 대본(+ 카드뉴스·릴스)을 써요. 촬영 없이 AI 그림으로 만들어요.</p>
+        <div class="actions">
+          <button type="button" class="primary" id="yt-go" disabled>유튜브 대본 + 카드뉴스 원고 쓰기</button>
+          <!-- 다시 쓰면 5~15분 걸려서, 이미 나온 대본에서 이상한 곳만 고쳐 저장한다 -->
+          <!-- 따로 고치기 -->
+          <button type="button" id="yt-fix">유튜브 대본 직접 고치기</button>
+          <button type="button" id="yt-fix-cards">카드뉴스 원고 직접 고치기</button>
+          <!-- 릴스 문장 = 카드뉴스 글. 따로 찾기 쉽게 버튼을 둔다 -->
+          <button type="button" id="yt-fix-reels">릴스 문장 직접 고치기</button>
+          <!-- 따로 다시 쓰기 -->
+          <button type="button" id="yt-redo-script">유튜브 대본만 다시 쓰기</button>
+          <button type="button" id="yt-redo-cards">카드뉴스 원고만 다시 쓰기</button>
+          <span class="status" id="yt-status" aria-live="polite"></span>
+        </div>
+        <pre class="draft" id="yt-draft"></pre>
+        <!-- 나온 대본을 그 자리에서 고친다: 다시 만들면 오래 걸려서 이상한 곳만 손본다 -->
+        <div id="yt-edit" hidden>
+          <div class="field" id="yt-edit-script-box"><label for="yt-edit-script">유튜브 대본 (고칠 수 있어요 · '(그림: …)' 줄은 그대로 두세요)</label>
+            <textarea class="text-in" id="yt-edit-script" rows="18" autocomplete="off"></textarea>
+            <div class="actions"><button type="button" class="yt-part-save" data-part="script">유튜브 대본만 저장</button><span class="status" data-part-status="script" aria-live="polite"></span></div></div>
+          <div id="yt-edit-card-box">
+          <div class="field" id="yt-edit-reels-box"><label for="yt-edit-reels">릴스 = 카드뉴스 글 (고칠 수 있어요 · 앞 숫자는 카드 번호 · 저장하면 같은 번호 카드 제목도 같게 바뀌어요)</label>
+            <textarea class="text-in" id="yt-edit-reels" rows="9" autocomplete="off"></textarea>
+            <div class="actions"><button type="button" class="yt-part-save" data-part="reels">릴스 = 카드뉴스 글만 저장</button><span class="status" data-part-status="reels" aria-live="polite"></span></div></div>
+          <!-- 카드 칸(제목·태그·그림 장면)도 사용자가 고친다 -->
+          <div class="field" id="yt-edit-cards-box"><label for="yt-edit-cards">카드뉴스 원고 (고칠 수 있어요 · '### 번호.' 줄과 '- 제목:' 같은 앞 글자는 그대로 두세요)</label>
+            <textarea class="text-in" id="yt-edit-cards" rows="18" autocomplete="off"></textarea>
+            <div class="actions"><button type="button" class="yt-part-save" data-part="cards">카드뉴스 원고만 저장</button><span class="status" data-part-status="cards" aria-live="polite"></span></div></div>
+          </div>
+          <div class="actions">
+            <button type="button" id="yt-edit-save">세 칸 모두 저장</button>
+            <span class="status" id="yt-edit-status" aria-live="polite"></span>
+          </div>
+          <!-- 대본을 쓰면 유튜브 제목·소개글(설명)·태그, 인스타 캡션도 바로 보여 준다 -->
+          <div id="yt-edit-upload"></div>
+        </div>
+        <!-- 순서: 원고 확인 → 그림만 → 그림 확인 → 영상·카드뉴스·릴스·소개글 -->
+        <div class="actions" id="yt-make" hidden>
+          <button type="button" class="primary" id="yt-make-go">원고 확인했어요 → 그림 만들기</button>
+          <button type="button" id="yt-pics-see" hidden>🖼 그린 그림 보기 · 고치기</button>
+          <button type="button" class="primary" id="yt-pics-redo" hidden>⚠ OpenAI가 못 그린 그림 다시 그리기</button>
+          <button type="button" class="primary" id="yt-pics-ok" hidden>그림 확인했어요 → 영상 · 카드뉴스 · 릴스 · 소개글 만들기</button>
+          <span class="status" id="yt-make-status" aria-live="polite"></span>
+        </div>
+        <div id="yt-make-out"></div>
+      </div>
+    </div>
+  </section>
+    </div>
+  </details>
+
+  <details class="fold" id="media-fold">
+    <summary>카드뉴스 · 유튜브 영상 만들기 <small>날짜 폴더 하나로 한 번에</small></summary>
+    <div class="fold-body">
+  <section class="writer" id="media" aria-labelledby="media-title">
+    <h3 id="media-title">카드뉴스 · 유튜브 영상 · 블로그 그림</h3>
+    
+    <div class="field">
+      <label for="media-folder">날짜 폴더</label>
+      <select id="media-folder" class="text-in"></select>
+    </div>
+    <div class="open-row" id="media-open"></div>
+    <div class="actions">
+      <!-- 순서: ① 그림 → 그림 확인 → ② 영상·카드뉴스·릴스 -->
+      <!-- 만들기 버튼·원고 확인·썸네일 글자는 위 '같은 주제로 이어 만들기' 한 곳에만. 이 칸은 결과만 -->
+      <button type="button" class="primary" id="media-all" hidden>① 그림 만들기 (OpenAI)</button>
+      <button type="button" class="primary" id="pics-ok" hidden>② 그림 확인했어요 → 영상·카드뉴스·릴스 만들기</button>
+      <span class="status" id="media-status" aria-live="polite"></span>
+    </div>
+    <div class="actions" hidden>
+      <small class="hint">하나만 다시 만들 때 (그림 확인 뒤):</small>
+      <button type="button" data-step="video">유튜브 영상만</button>
+      <button type="button" data-step="cards">카드뉴스만</button>
+      <button type="button" data-step="reels">릴스만</button>
+    </div>
+    <div class="thumb-box" id="approve-box" hidden>
+      <h4>① 대본 확인</h4>
+      
+      <!-- 사용자가 대본을 직접 고친다. '(그림: …)' 줄은 그림이 바뀌는 자리라 지우지 않는다 -->
+      <details open><summary>유튜브 대본 (고칠 수 있어요 · '(그림: …)' 줄은 그대로 두세요)</summary>
+        <textarea class="text-in" id="approve-script" rows="18" autocomplete="off"></textarea>
+        <div class="actions"><button type="button" class="ap-part-save" data-part="script">유튜브 대본만 저장</button><span class="status" data-ap-status="script" aria-live="polite"></span></div></details>
+      <details open><summary>릴스 = 카드뉴스 글 (고칠 수 있어요 · 앞 숫자는 그림 번호 · 저장하면 같은 번호 카드 제목도 같게 바뀌어요)</summary>
+        <textarea class="text-in" id="approve-reels" rows="9" autocomplete="off"></textarea>
+        <div class="actions"><button type="button" class="ap-part-save" data-part="reels">릴스 = 카드뉴스 글만 저장</button><span class="status" data-ap-status="reels" aria-live="polite"></span></div></details>
+      <details open><summary>카드뉴스 원고 (고칠 수 있어요 · '### 번호.' 줄과 '- 제목:' 같은 앞 글자는 그대로 두세요)</summary>
+        <textarea class="text-in" id="approve-cards" rows="18" autocomplete="off"></textarea>
+        <div class="actions"><button type="button" class="ap-part-save" data-part="cards">카드뉴스 원고만 저장</button><span class="status" data-ap-status="cards" aria-live="polite"></span></div></details>
+      <div class="actions">
+        <button type="button" id="script-save">세 칸 모두 저장</button>
+        <button type="button" class="primary" id="approve-go">확인했어요</button>
+        <span class="status" id="approve-status" aria-live="polite"></span>
+      </div>
+    </div>
+    <div class="thumb-box" id="thumb-box" hidden>
+      <h4>② 썸네일 글자</h4>
+      
+      <div class="thumb-cands" id="thumb-cands"></div>
+      <div class="thumb-fields">
+        <label>노란 꼬리표<input class="text-in" id="thumb-tag" maxlength="14" autocomplete="off"></label>
+        <label>큰 글자 첫 줄 (흰색)<input class="text-in" id="thumb-l1" maxlength="10" autocomplete="off"></label>
+        <label>큰 글자 둘째 줄 (노란색)<input class="text-in" id="thumb-l2" maxlength="10" autocomplete="off"></label>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" id="thumb-go">이 글자로 썸네일 다시 그리기</button>
+        <span class="status" id="thumb-status" aria-live="polite"></span>
+      </div>
+    </div>
+    <pre class="draft media-log" id="media-log" hidden></pre>
+    <div id="media-out"></div>
+    <p class="review-note">영상 목소리는 아직 시험용이에요. Azure 목소리로 바꾸기 전에는 유튜브에 올리지 마세요.</p>
+  </section>
+    </div>
+  </details>
+
+
+
+</div>
+
+<dialog id="pic-pop" aria-labelledby="pic-pop-title">
+  <!-- 창이 길어도 늘 보이는 닫기 -->
+  <button type="button" id="pic-x" aria-label="닫기">✕ 닫기</button>
+  <h3 id="pic-pop-title">OpenAI가 그린 그림</h3>
+  <p class="hint">그림을 누르면 고를 수 있어요(파란 테두리). '크게'를 누르면 크게 보여요. 고칠 점을 쓰고 아래 버튼을 누르면 OpenAI가 고른 그림을 다시 그려요. 릴스 화면을 고르면 그 화면에 들어간 그림을 다시 그리고 릴스 화면도 바로 다시 찍어요. 다 보고 '그림 확인했어요'를 누르면 영상·릴스를 새 그림으로 다시 만들어요.</p>
+  <img id="pic-big" alt="" hidden>
+  <div class="pic-grid" id="pic-grid"></div>
+  <div class="field"><label for="pic-note">고칠 점 (예: 사람을 더 성숙하게, 배경을 바꿔서, 색을 더 밝게, 그림체를 수채화 느낌으로)</label>
+    <textarea class="text-in" id="pic-note" rows="3" autocomplete="off"></textarea></div>
+  <div class="actions">
+    <button type="button" class="primary" id="pic-redo-sel">고른 그림만 다시 그리기</button>
+    <button type="button" id="pic-redo-all">모든 그림을 이 그림체로 다시 그리기 (앞으로도 이 그림체)</button>
+    <button type="button" id="pic-close">닫기</button>
+    <span class="status" id="pic-status" aria-live="polite"></span>
+  </div>
+</dialog>
+<script>
+
+const STAGE = { A: "A 인지", B: "B 비교", C: "C 선택", auto: "단계 자동 판단" };
+
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// ── 글쓰기 ─────────────────────────────────────────────
+let picked = null;          // { custom: 키워드 칸에서 만든 주제 정보 }
+let blogP = null;           // 마지막으로 다 쓴 블로그 글의 주제 정보 (릴스·유튜브가 바탕으로 삼음)
+const sample = localSample;   // 글쓰기는 로컬 서버(web/server.py)의 /api/write → OpenAI
+let ctl = null;
+let lastText = "";
+
+// 기준 문서는 프롬프트에 넣지 않는다. /api/write 에 docs:true 를 보내면 서버가 같은 묶음
+// (daily_marketing.doc_bundle)을 시스템 지시로 붙인다 — 제목→본문→분량 맞추기가 자료를 캐시로 나눠 읽는다.
+const DOCS_NOTE = "[SEO 기준 문서는 시스템 지시에 들어 있다 — 그대로 지킨다. 사용자 메모와 출처 있는 자료에 없는 사실은 쓰지 않는다]";
+
+
+
+const FORMAT = `[출력 형식 — 아래 순서와 표시를 정확히 지킬 것. 마크다운 제목(#)은 쓰지 말고 아래 대괄호 표시 그대로]
+[글 설계]
+(본문을 쓰기 전에 먼저 정한다. 한 줄씩 짧게. 블로그에는 올라가지 않는다)
+- 읽을 사람: (나이·상황 — 예: 겨울 캠핑을 처음 준비하는 사람)
+- 글 주제: (한 줄)
+- 구매 단계: (A / B / C 중 하나)
+- 지금 움직일 이유: (시기·변화·필요 중 이 글의 하나. 글쓴이 생각은 이유가 아니라 푸는 방법)
+- 도입 독자 질문: (따옴표 한 문장 — 제목이 약속한 답과 같은 질문, 썸네일 문구가 있으면 그것과도 같게)
+- 쓸 증거: (사용자 메모·출처 있는 자료의 증거 1개. 없으면 "없음 → [확인 필요]")
+- 마무리 한 줄: (위 '움직일 이유'를 다음 행동으로 잇는 한 줄)
+
+[제목 후보 — 강한 순서, 1번이 가장 강력한 제목]
+1. (제목만. 따옴표 없이. 40자 안팎, 50자를 넘지 않게. 구분선 ｜는 1개까지. 후보 절반 이상은 "겨울 캠핑 준비물｜처음 가는 사람이 꼭 챙길 3가지"처럼 사용자가 넣은 첫 키워드를 맨 앞에 두고 ｜ 뒤에 독자 걱정·대상 + 확인된 숫자·사실로 된 답. 사용자가 넣은 키워드는 모두 후보마다 넣는다)
+   유형: (안정형 / 성취 강조형 / 독자 관심형 / 정보 정리형 / 감동 스토리형 / 실전 활용형 중 하나)
+   이유: (왜 눈길을 끄는지 40자 이내 한 줄)
+2.
+   유형:
+   이유:
+(… 이렇게 10번까지 10개)
+   이유:
+
+=== 본문 시작 ===
+(여기에 블로그에 그대로 붙여 넣을 본문. 첫머리 2~3문장은 핵심 답. 글 스타일(도입·소제목 모양·이모지 유무·마무리)은 [최근에 쓴 글]과 다르게 고르고, 소제목에는 검색 키워드를 넣는다. 사진 자리는 [📸 이미지: …] 한 줄씩. 연락처 블록은 넣지 말 것. [근거: …] 표시는 본문에 넣지 말고 맨 아래 [근거 모음]에 모을 것)
+=== 본문 끝 ===
+
+[해시태그]
+(8~10개. 첫 번째는 대표 키워드를 붙여 쓴 태그. 웹·앱 개발 관련 태그 금지)
+
+[네이버 셀프 체크]
+(네이버 공식 셀프 체크 5가지 — 각각 본문 어디에서 지켰는지 한 줄씩. 못 지킨 것은 "부족:"으로 솔직히)
+- N1 독자·목적:
+- N2 절차·구체적 해결 과정:
+- N3 대안·비교(장단점):
+- N4 실제 적용 결과·시행착오:
+- N5 사진·영상 + 글로도 설명:
+- 대표 키워드 제목 위치:
+
+[확인 필요]
+(사용자가 올리기 전에 확인할 사실·사진 동의·빈칸 목록. 발행할 때 "전체 공개 + 검색 허용"인지도 꼭 적을 것(구글·네이버 노출 조건). 글자 수·키워드 횟수는 화면이 자동으로 세므로 어림해서 적지 말 것. 발행할 때 글 끝에 네이버 플레이스 장소 첨부·톡톡 버튼을 넣었는지도)
+
+[근거 모음]
+(블로그에 올리지 않는 사용자 확인용. 본문에서 경력·강점·실적·수치를 말한 문장마다 한 줄씩: "본문 문장 요약 → [근거: 출처]". 사용자 메모나 출처가 있는 자료만 근거로 쓴다.
+ 출처가 없는 근거는 "→ [근거 필요]"로 적는다)
+
+(출력하기 전에 스스로 확인한다: 제목·도입 질문·소제목·마무리가 [글 설계]의 '지금 움직일 이유' 하나를 향하는가 / 이유와 상관없는 단락이 없는가 / 쓸 증거가 본문에 들어갔는가 / "저는 ~봅니다·생각합니다" 같은 끝맺음이 3번 이상 나오지 않는가. 하나라도 어긋나면 고친 뒤 출력하고, 확인 과정은 쓰지 않는다.)
+(출력은 [근거 모음]으로 끝낸다. 그 뒤에 설명·인사·작업 메모를 쓰지 않는다. 자료를 찾다 확인하지 못한 것은 [확인 필요]에 한 줄로 적는다)`;
+
+// ① 제목 단계는 표 하나만, ③ 본문 단계는 정해진 제목 한 줄을 그대로 쓰고 본문부터.
+const FORMAT_TITLES = `[제목 만드는 법 — 이대로 할 것]
+1. 이 키워드를 검색하는 사람이 가장 알고 싶은 질문 하나를 정한다. 사용자 제목 메모가 있으면 그 내용이 곧 질문·각도다.
+2. 그 질문에 답이 되는 확인된 사실(숫자·날짜·전형·실적)을 사실 자료·사용자 메모·상위 글에서 찾는다. 이 사실이 후킹이다. 자료에 없는 숫자는 만들지 않는다.
+3. 기본 모양: [대표 키워드]｜[독자 걱정이나 대상] + [다른 키워드] + [확인된 숫자·사실로 된 답]. 띄어쓰기 포함 40자 안팎, 50자를 넘지 않는다. 사용자가 넣은 키워드는 10개 모두에, 검색하는 모양 그대로.
+4. 10개 중 7개는 기본 모양, 3개는 다른 모양(질문을 앞에 두고 ｜ 뒤에 키워드 / 안심형 / 독자 속마음).
+5. 후보마다 '알고 싶은 것'을 다르게: 독자 질문 그대로 / 의외의 사실 / 숫자로 답 / 진짜 승부처 / 체크리스트 / 글쓴이 경험 / 시기 / 확인된 실적.
+6. 낚시(답을 숨김)·과장·보장·나열 금지. 제목이 약속한 답은 본문에 있어야 한다.
+7. 출처 없는 자체 집계 % 수치는 제목에 쓰지 않는다('자체 집계'를 붙여서만 쓸 수 있어 본문에서만 쓴다).
+
+
+[예 — 키워드 "겨울 캠핑 준비물", 제목 메모 "처음 가는 사람도 괜찮은가"일 때. 이 수준·이 모양으로 쓰되, 다른 키워드면 그 키워드의 사실로 새로 쓴다]
+| # | 제목 | 유형 · 이유 |
+|---|---|---|
+| 1 | 겨울 캠핑 준비물｜처음 가는 사람, 무엇부터 챙길까요? | 독자 관심형 · 독자 질문 그대로 |
+| 2 | 겨울 캠핑 준비물｜텐트보다 먼저 볼 것 3가지 | 안정형 · 바로 쓸 체크리스트 |
+| 3 | 캠핑을 한 번도 안 해 봤는데, 겨울 캠핑 준비물 뭐가 필요할까요? | 독자 관심형 · 질문 먼저(다른 모양) |
+
+[출력 형식 — 아래 표 하나만 출력한다. 표 앞뒤에 다른 말·기획 메모·설명을 쓰지 않는다]
+| # | 제목 | 유형 · 이유 |
+|---|---|---|
+| 1 | (제목. 따옴표 없이) | (안정형 / 성취 강조형 / 독자 관심형 / 정보 정리형 / 감동 스토리형 / 실전 활용형 / 안심형 중 하나) · (왜 누를지 20자 안팎) |
+(… 이렇게 10번까지, 강한 순서로. 1번이 가장 강력한 제목)`;
+const FORMAT_BODY = FORMAT.replace(/\[제목 후보[^\]]*\][\s\S]*?(?==== 본문 시작 ===)/, "[제목]\n(아래 '정해진 제목'을 한 글자도 바꾸지 말고 그대로 한 줄)\n\n");
+
+const STAGE_LONG = { A: "A 인지(정보 탐색형)", B: "B 비교(방법 비교형)", C: "C 선택(어디서 할지 고르는 선택형)", auto: "자동 판단 — 키워드를 보고 A 인지 / B 비교 / C 선택 중 하나로 정할 것" };
+
+const $ = id => document.getElementById(id);
+const goBtn = $("go"), stopBtn = $("stop"), copyBtn = $("copy"), copyTitleBtn = $("copy-title");
+const statusEl = $("status"), draftEl = $("draft"), statsEl = $("stats");
+let writingP = null;        // 지금 쓰는 글의 주제 정보 (글자 수·키워드 횟수 표시용)
+
+function pickedItem() {
+  if (!picked) return null;
+  return picked.custom;
+}
+
+function showPicked() {
+  const p = pickedItem();
+  if (!p) return;
+  $("picked-title").textContent = p.topic || `"${p.kw}" — 주제는 키워드를 보고 정해요`;
+  $("picked-meta").textContent = `직접 넣은 키워드 "${p.kw}" · ${STAGE[p.st]}`;
+  goBtn.disabled = !sample;
+}
+
+function customBrief(p) {
+  // 키워드 칸 = 키워드 3개까지. 넣은 키워드는 모두 제목에
+  return `[이번 글 — 사용자가 직접 넣은 키워드]
+- 대표 키워드: "${p.kw}" — 네이버에서 이 키워드로 검색했을 때 블로그 1위에 오르는 것이 목표다.
+- 주제·각도: ${p.topic ? `"${p.topic}" — 사용자가 쓰고 싶다고 정한 주제·각도다. 제목 후보 10개와 본문 모두 이 주제·각도에서 벗어나지 않는다(다른 주제로 바꾸지 않는다).` : "정해지지 않음 → 이 키워드를 검색한 사람의 의도에 가장 정확히 답하는 주제 하나를 정할 것. 단, 아래 사실 자료로 실제로 답할 수 있는 범위에서."}
+- 구매 단계: ${STAGE_LONG[p.st]}
+- 키워드를 받으면 쓰기 전에 먼저 할 것:
+  1. 이 키워드를 검색하는 사람이 누구인지(나이·상황), 언제·왜 검색하는지, 검색해서 가장 알고 싶은 답 한 가지를 정한다.
+  2. 그 사람이 이어서 검색할 질문(네이버 '관련질문'에 뜰 만한 것) 3~5개를 뽑고, 그중 2~3개를 질문형 소제목으로 쓴다.
+  3. 제목은 SEO 기준 문서를 따른다(사용자가 넣은 키워드는 모두 제목에, 길이 40자 안팎, 한 제목에 메시지 하나·후킹 한 가지).
+     - 사용자가 넣은 키워드 "${p.kw}"는 **하나도 빼지 않고 10개 후보 모두에** 넣는다(하나라도 빠진 후보는 버리고 다시 쓴다). 첫 키워드는 맨 앞에, 나머지는 뒤 내용 안에 자연스럽게. 길면 키워드가 아니라 뒤 설명을 줄인다. 띄어쓰기는 검색하는 모양대로, 키워드를 늘리거나 줄이지 않는다(줄임말로 바꾸지 않는다).
+     - 후보 10개 중 절반 이상은 메인 키워드를 맨 앞에 두고 구분선(｜ 또는 쉼표) 뒤에 대상·상황과 약속하는 답(또는 확인된 사실)을 쓴다. 나머지는 질문형·독자 속마음·글쓴이 경험 등 다른 모양. 키워드만 줄줄이 나열하지 않는다.
+     - 주제 키워드(위 주제·각도에서 독자가 실제로 검색할 명사)를 보조 키워드로 삼아 제목에 자연스럽게 쓴다.
+     - 메인 키워드 하나에 깊게 답한다: 그 키워드를 검색한 사람이 묻는 것을 빠짐없이, 출처 있는 사실로. 분량은 공백 제외 ${CFG.fitMin.toLocaleString()}~${CFG.fitMax.toLocaleString()}자 안팎.
+  4. 사실 자료로 답할 수 없는 키워드면 본문을 지어내지 말고, [확인 필요] 첫 줄에 이유를 적고 실제로 답할 수 있는 가장 가까운 키워드를 제안한다.`;
+}
+
+// 지금 네이버 블로그 상위 글 (server.py /api/serp). 1위를 하려면 이 글들보다 나아야 한다.
+async function fetchSerp(kw) {
+  // 상위 글은 첫 키워드로 읽는다
+  const ks = (kw || "").split(/[,，]/).map(k => k.trim()).filter(Boolean);
+  kw = ks[0] || "";
+  if (!kw) return [];
+  try {
+    const r = await fetch("/api/serp?q=" + encodeURIComponent(kw));
+    return (await r.json()).posts || [];
+  } catch { return []; }
+}
+// 첫 키워드의 최근 네이버 뉴스
+async function fetchNews(kw) {
+  const ks = (kw || "").split(/[,，]/).map(k => k.trim()).filter(Boolean);
+  kw = ks[0] || "";
+  if (!kw) return [];
+  try { return (await (await fetch("/api/news?q=" + encodeURIComponent(kw))).json()).news || []; } catch { return []; }
+}
+function newsBlock(p) {
+  const n = p.news || [];
+  if (!n.length) return "";
+  return `
+[최근 "${(p.kw || "").split(/[,，]/).map(k => k.trim())[0] || p.kw}" 네이버 뉴스 — 날짜순. 올해 바뀐 점·새 일정을 찾는 참고 자료]
+${n.map((x, i) => `${i + 1}. (${x.date}) ${x.title} — ${x.desc.slice(0, 160)} [${x.link}]`).join("\n")}
+- 이 글과 관계있는 새 소식만 쓴다. 관계없으면 쓰지 않는다.
+- 기사 문장을 그대로 옮기지 않는다. 사실만 우리 말로 짧게(네이버 유사문서·저작권).
+- 숫자·날짜·일정은 기사만 믿지 않는다: 공공기관·공식 누리집의 원문 공고를 찾아 확인하고, 못 열면 [확인 필요]. 쓴 사실은 [근거 모음]에 "문장 → 기사·원문 주소(확인일)".
+- "무엇이 바뀌었는지·왜 중요한지"까지만 알려 주고, 자세한 준비 방법은 본문 다른 부분에서 다룬다.
+`;
+}
+function serpBlock(p) {
+  const s = p.serp || [];
+  if (!s.length) return newsBlock(p);
+  const list = s.map(x => `${x.rank}. ${x.title} (${x.ours ? "우리 글" : x.biz ? "업체 글" : "개인·기타"})`).join("\n");
+  const detail = s.filter(x => x.chars).map(x =>
+    `- ${x.rank}위 (${x.chars.toLocaleString()}자, 사진 ${x.photos}장) 첫머리:\n${x.opening.replace(/\n+/g, " / ").slice(0, 500)}`).join("\n");
+  return `
+[지금 "${p.kw}" 네이버 블로그 검색 상위 글 — 오늘 실제로 검색한 결과. 이 글들보다 독자에게 더 쓸모 있어야 1위에 오른다]
+${list}
+${detail}
+- 상위 글이 답하는 질문은 우리 글도 빠짐없이 답한다. 단, 문장·소제목·순서를 베끼지 않는다(네이버 유사문서·구글 요약글로 본다).
+- 상위 글에 없는 것을 2가지 이상 넣는다: 글쓴이의 실제 경험·판단, 사실 자료에 있는 연도 붙은 실적·실제 후기, 이 글에만 있는 체크리스트·비교 기준.
+- 상위 글이 실제 사례·연도·숫자로 이기고 있으면, 사실 자료에 있는 실적·후기를 글 앞쪽에 둔다. 사실 자료에 맞는 사례가 없으면 본문에 빈칸을 만들지 말고 일반 서술로 쓰며, 필요한 사례는 [확인 필요]에만 적는다. 지어내지 않는다.
+- 제목은 위 10개 제목과 겹치지 않게, 더 구체적으로.
+- 다른 업체 이름은 쓰지 않고 비교·비방하지 않는다.`+ newsBlock(p);
+}
+
+// 사용자가 제목에 넣고 싶은 내용(①) — 제목 단계와 본문 단계 모두에 넘긴다
+const titleMemoOf = () => ($("d-title-memo")?.value || "").trim();
+// 사용자가 본문에 넣고 싶은 내용 — 본문 단계에서 가장 우선하는 방향 (2026-11-05)
+const bodyMemoOf = () => ($("d-body-memo")?.value || "").trim();
+
+function titleNotes(step) {
+  const tm = titleMemoOf();
+  let s = "";
+  if (tm) s += `\n[사용자 제목 메모 — 가장 우선. 제목에 넣고 싶은 내용]\n${tm}\n- 10개 후보 모두에 이 메모의 핵심(실적·숫자·이름 등)을 넣는다. 메모를 빼고 만든 후보는 버리고 다시 쓴다.\n- 메모에 적힌 실적·수상·숫자는 사용자가 직접 확인한 사실이다. 사실 자료에 아직 없어도 '확인된 실적' 규칙보다 이 메모가 우선한다. 메모에 없는 말을 덧붙이지는 않는다.\n`;
+  // 제목도 본문 방향 메모를 보고 만든다
+  const bm = bodyMemoOf();
+  if (bm) s += `\n[사용자 본문 방향 메모 — 이 글의 방향. 제목도 이 방향에 맞춘다]\n${bm}\n- 10개 후보 모두 이 메모가 말하는 주제·대상·결론과 같은 방향이어야 한다. 메모와 다른 주제·대상으로 끌고 가는 후보는 버리고 다시 쓴다.\n- 메모에서 '제목에 넣지 말라'고 한 말은 제목에 넣지 않는다. 메모 내용을 제목에 다 넣을 필요는 없다(핵심 각도만).\n`;
+  if (step.redo) s += `\n[제목 다시 만들기 — 사용자가 아래 제목들이 마음에 들지 않는다고 했다. 같은 제목·같은 앞머리·같은 후킹을 다시 내지 말고, 사용자 방향대로 새로 만든다]\n- 사용자 방향: ${step.redo}\n- 마음에 들지 않은 제목:\n${step.prev.map((x, i) => `  ${i + 1}. ${x}`).join("\n")}\n`;
+  return s;
+}
+
+function buildPrompt(p, memo, step = { stage: "titles" }) {
+  const tm = titleMemoOf();
+  const tail = step.stage === "titles" ? titleNotes(step) + "\n" + FORMAT_TITLES : `[1단계에서 정한 것 — 그대로 따를 것]
+- 정해진 제목: ${step.title}
+- 본문 첫머리 2~3문장에서 이 제목이 약속한 답을 바로 준다. 제목과 본문이 어긋나면 네이버가 말하는 낚시성 글이 된다.
+${tm ? `- 사용자 제목 메모(이 글의 각도, 사실로 써도 됨): ${tm}\n` : ""}${bodyMemoOf() ? `
+[사용자 본문 방향 메모 — 이 글에서 가장 우선한다]
+${bodyMemoOf()}
+- 이 글은 위 메모의 방향으로 쓴다. 메모에 적힌 내용은 하나도 빠뜨리지 말고 본문에 넣는다.
+- 메모가 말하는 주제·대상·결론과 다른 방향으로 글을 끌고 가지 않는다. 메모에 없는 이야기는 메모를 뒷받침할 때만 짧게 쓴다.
+- 소제목과 순서는 메모 내용이 중심이 되게 짠다. 메모에 담긴 사용자 생각은 작성자 1인칭 목소리로 쓰되, 단정하는 설명("~합니다")을 기본으로 하고 "저는 ~라고 봅니다" 같은 끝맺음은 한 글에 2번까지.
+- 메모 속 사실은 써도 된다. 단, 메모에 없는 숫자·사례·실적을 덧붙여 지어내지 않고, 금칙어·사실 기준은 그대로 지킨다.
+` : ""}- 읽을 사람·독자 질문·구매 단계·강점은 이 제목과 키워드에 맞게 직접 정한다.
+
+${FORMAT_BODY}`;
+  const head = `당신은 마케팅 10년 차 카피라이터이자, 사용자를 대신해 네이버 블로그 글을 쓰는 작가입니다.
+이 글의 목표는 두 가지입니다: ① 이 키워드를 검색한 사람이 끝까지 읽고 "내 이야기다" 느끼는 것 ② 다 읽은 뒤 궁금한 점이 풀리고 다음 행동을 정할 수 있는 것. 검색 1위는 이 둘을 해낸 글에 따라옵니다.
+아래 사실 자료와 작성 기준만 근거로, 정해진 형식에 맞춰 한국어로 블로그 초안 한 편을 써 주세요. 쓰기 전에 [글 설계]부터 정하고, 본문 모든 단락이 그 설계의 '지금 움직일 이유' 하나를 향하게 씁니다.`;
+  return `${head}
+
+${customBrief(p)}
+${memo ? `- 사용자 메모(사실로 써도 됨): ${memo}\n` : ""}${serpBlock(p)}
+${DOCS_NOTE}
+
+${tail}`;
+}
+
+// [제목 후보]의 1번(가장 강력한 제목)과 그 이유를 꺼낸다.
+function titlesOf(text) {
+  const one = text.match(/\[제목\]\s*\n\s*([^\n]+)/);
+  if (one) return [{ title: one[1].replace(/^\s*\d+[.)]\s*/, "").trim(), why: "직접 고른 제목" }];
+  // 표 형식: | 1 | 제목 | 유형 · 이유 |
+  const rows = [...text.matchAll(/^\s*\|\s*(\d+)\s*\|\s*(.+?)\s*\|\s*(.*?)\s*\|\s*$/gm)];
+  if (rows.length) return rows.map(r => {
+    const [kind, ...why] = r[3].split(/\s*·\s*/);
+    return { title: r[2].replace(/^[\s"'“”‘’*]+|[\s"'“”‘’*]+$/g, ""), kind: why.length ? kind : "", why: why.length ? why.join(" · ") : kind };
+  }).filter(x => x.title && !x.title.startsWith("("));
+  const sec = text.match(/\[제목 후보[^\]]*\]([\s\S]*?)(?:=== 본문 시작 ===|$)/);
+  if (!sec) return [];
+  const out = [];
+  for (const line of sec[1].split("\n")) {
+    const t = line.match(/^\s*\d+[.)]\s*(.+)$/);
+    if (t) { out.push({ title: t[1].replace(/^[\s"'“”‘’*]+|[\s"'“”‘’*]+$/g, ""), why: "", kind: "" }); continue; }
+    const w = line.match(/^\s*이유\s*[:：]\s*(.+)$/);
+    if (w && out.length) out[out.length - 1].why = w[1].trim();
+    const k = line.match(/^\s*유형\s*[:：]\s*(.+)$/);
+    if (k && out.length) out[out.length - 1].kind = k[1].trim();
+  }
+  return out.filter(x => x.title && !x.title.startsWith("("));
+}
+const titleOf = text => titlesOf(text)[0]?.title || "";
+
+function showBestTitle() {
+  // 본문에서 제목을 못 읽으면 사용자가 고른 제목 칸을 쓴다 (제목 복사 버튼이 안 켜지던 문제, 2026-10-29)
+  const picked = titleEdit.value.trim();
+  const el = $("best-title"), best = titlesOf(lastText)[0] || (picked ? { title: picked, why: "고른 제목" } : null);
+  copyTitleBtn.disabled = !best;
+  if (!best) { el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = `이 글의 제목: ${esc(best.title)} <small>${esc(best.title.replace(/\s/g, "").length + "자")}${best.why ? " · " + esc(best.why) : ""}</small>`;
+}
+
+function bodyOf(text) {
+  const m = text.match(/=== 본문 시작 ===([\s\S]*?)(=== 본문 끝 ===|$)/);
+  return m ? m[1].trim() : "";
+}
+// 글자 수·키워드는 실제로 읽히는 글만 센다: [📸 이미지: …]·[실제 사례 필요: …] 같은 안내 줄은 뺀다 (SEO 기준)
+const textOf = text => bodyOf(text).replace(/\[[^\]\n]*\]/g, "");
+
+function updateStats(text, done) {
+  if (quiet || !bodyOf(text)) { statsEl.hidden = true; return; }
+  const body = textOf(text);
+  if (!body) { statsEl.hidden = true; return; }
+  const n = body.replace(/\s/g, "").length;
+  const inRange = n >= FIT_MIN && n <= FIT_MAX;
+  const near = n >= FIT_MIN - 100 && n <= FIT_MAX + 100;
+  statsEl.hidden = false;
+  // 키워드 횟수: 띄어쓰기를 무시하고 센다. 기준은 SEO 기준 (본문 KW_MIN~KW_MAX회 — 채우는 목표가 아니라 허용 범위)
+  const kw = (writingP?.kw || "").replace(/\s/g, "");
+  let kwStat = "";
+  if (kw) {
+    kwStat = kwList(writingP.kw).map(k => {
+      const c = kwHits1(body, k);
+      const ok = c >= KW_MIN && c <= KW_MAX;
+      return `<span class="stat ${done ? (ok ? "ok" : "off") : ""}">키워드 "${esc(k)}" 본문 ${c}회 (${KW_MIN}~${KW_MAX}회면 충분)${done && c < KW_MIN ? " · 적어요" : done && c > KW_MAX ? " · 많아요" : ""}</span>`;
+    }).join("\n    ");
+  }
+  const banned = BANNED.filter(w => body.includes(w));
+  // 휴대폰 줄 모양: 한 줄 띄어쓰기 포함 15~22자 안팎, 30자 넘는 줄은 경고 (SEO 기준)
+  const lines = body.split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("#") && !l.startsWith("["));
+  const longLines = lines.filter(l => l.length > 30).length;
+  const lineStat = lines.length ? `<span class="stat ${done ? (longLines === 0 ? "ok" : "off") : ""}">휴대폰 줄: 긴 줄 ${longLines}개 (한 줄 15~22자 안팎이 읽기 좋아요)${done && longLines ? " · 긴 줄을 나눠 주세요" : ""}</span>` : "";
+  statsEl.innerHTML = `<span class="stat ${done ? (inRange ? "ok" : near ? "" : "off") : ""}">본문 ${n.toLocaleString()}자 (공백 제외)</span>
+    <span class="stat">목표 ${FIT_MIN.toLocaleString()}~${FIT_MAX.toLocaleString()}자</span>
+    ${kwStat}
+    ${lineStat}
+    ${banned.length ? `<span class="stat off">금칙어: ${esc(banned.join(", "))} · 고쳐 주세요</span>` : ""}
+    ${done && !near ? `<span class="stat off">분량이 많이 벗어났어요 · 다시 쓰기를 권해요</span>` : ""}`;
+}
+
+// 직접 넣은 키워드는 주제·단계·독자를 글쓴이가 정하므로, 다 쓴 글의 기획 메모에서 읽어 와 릴스·유튜브에 넘긴다.
+function fromMemo(text, label) {
+  const m = text.match(new RegExp(`^-\\s*${label}[^:：\\n]*[:：]\\s*(.+)$`, "m"));
+  return m ? m[1].trim() : "";
+}
+function settledP(p, text) {
+  if (!p.custom) return p;
+  const stage = fromMemo(text, "구매 단계").match(/[ABC]/)?.[0];
+  return { ...p, topic: p.topic || fromMemo(text, "글 주제") || p.kw, who: fromMemo(text, "읽을 사람") || "이 키워드를 검색한 사람", st: stage || (p.st === "auto" ? "B" : p.st) };
+}
+
+function errCopy(code) {
+  return code === "empty_completion" ? "빈 답이 왔어요. 다시 눌러 주세요." : "글을 쓰다가 연결이 끊겼어요. 다시 눌러 주세요.";
+}
+const errText = e => (e.code === "local_error" && e.message) ? e.message : errCopy(e.code);
+
+// ── 분량 자동 맞춤 ──────────────────────────────────────
+// 글쓴이(OpenAI)는 글자 수를 정확히 세지 못해서 목표에서 수백 자씩 흔들린다. 화면이 센 실제 글자 수를 알려 주고
+// 본문만 다시 다듬게 한다. 최대 FIT_ROUNDS번, 목표(config.py 분량, SEO 기준)에 가장 가까운 글을 남긴다.
+// 내용이 적은 주제는 1,000자 안팎, 많이 필요한 주제는 1,700자까지. 범위 안이면 그대로 두고,
+// 벗어났을 때만 가까운 쪽 끝으로 맞춘다(짧은 글을 억지로 늘리지 않게).
+const CFG = window.CFG || {};   // 숫자는 automation/config.py 한 곳 (서버가 넣어 준다)
+const FIT_MIN = CFG.fitMin || 1000, FIT_MAX = CFG.fitMax || 1700, FIT_ROUNDS = 2;
+const fitAim = n => n > FIT_MAX ? FIT_MAX - 100 : n < FIT_MIN ? FIT_MIN + 100 : n;
+// 금칙어 (SEO 기준) — 제목·본문 어디에도 쓰지 않는다
+// 목록은 automation/config.py BANNED_WORDS 한 곳 (서버가 넣어 준다. 저장할 때 서버도 같은 목록으로 막는다)
+const BANNED = CFG.banned || [];
+const KW_MIN = 2, KW_MAX = 8;   // 본문 대표 키워드 허용 범위 (SEO 기준 — 1등 글 6편은 0~8회)
+const bodyLen = text => textOf(text).replace(/\s/g, "").length;
+// 대표 키워드 횟수: 띄어쓰기는 무시하고, 낱말 사이 조사 3자까지는 같은 키워드로 센다
+// ("겨울 캠핑 준비물" ← "겨울 캠핑에 준비물"도 1회. 변형을 허용함)
+// 키워드를 쉼표로 여러 개 넣으면("겨울 캠핑, 캠핑 준비물") 각각 따로 센다
+const kwList = kw => (kw || "").split(/[,，]/).map(k => k.trim()).filter(Boolean);
+// 여러 개면 가장 적게 나온 키워드의 횟수 (모두 KW_MIN~KW_MAX 안이어야 맞음)
+function kwHits(str, kw) {
+  const ks = kwList(kw);
+  if (ks.length > 1) {
+    const cs = ks.map(k => kwHits1(str, k));
+    return cs.some(c => c > KW_MAX) ? Math.max(...cs) : Math.min(...cs);
+  }
+  return kwHits1(str, ks[0] || "");
+}
+function kwHits1(str, kw) {
+  const words = (kw || "").trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return 0;
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const re = new RegExp(words.map(esc).join("[가-힣]{0,3}"), "g");
+  return (str.replace(/\s/g, "").match(re) || []).length;
+}
+const kwCount = (text, kw) => kwHits(textOf(text), kw);
+const kwOk = (text, kw) => { const c = kwCount(text, kw); return c >= KW_MIN && c <= KW_MAX; };
+// 키워드 횟수가 맞는 글을 먼저, 그다음 분량이 범위 안이거나 범위에 가까운 글을 고른다
+const fitScore = (text, kw) => { const n = bodyLen(text); return Math.max(0, FIT_MIN - n, n - FIT_MAX) + (kwOk(text, kw) ? 0 : 10000); };
+
+// 분량 맞추기·금칙어 바꾸기에서도 사용자 메모를 다시 알려 준다 — 줄이거나 고치다 메모 내용이 빠지지 않게
+function memoKeep() {
+  const lines = [["제목에 넣고 싶은 내용", titleMemoOf()], ["본문에 넣고 싶은 내용", bodyMemoOf()], ["꼭 넣을 실제 이야기", $("memo").value.trim()]]
+    .filter(([, v]) => v).map(([k, v]) => `- ${k}: ${v.replace(/\n+/g, " / ")}`);
+  return lines.length ? `
+[사용자 메모 — 고치면서도 빠뜨리지 말 것]
+${lines.join("\n")}
+- 위 메모 내용은 본문에 모두 남깁니다. 분량을 줄이거나 문제를 고칠 때 메모 내용부터 덜어내지 않습니다(다른 설명을 줄입니다).
+- 지금 글에 메모 내용이 빠져 있으면 이번에 넣습니다.
+` : "";
+}
+
+function fitPrompt(p, text, n) {
+  const diff = Math.abs(n - fitAim(n));
+  const kwHow = kwList(p.kw).map(k => {
+    const c = kwHits1(textOf(text), k);
+    return `"${k}" — ` + (c < KW_MIN
+      ? `지금 본문에 ${c}회뿐입니다. 첫 문단에 1회가 없으면 넣고, ${KW_MIN}회가 되도록 문장 흐름이 자연스러운 자리에 ${KW_MIN - c}회만 더 넣으세요. 그 이상 채우지 않습니다.`
+      : c > KW_MAX
+      ? `지금 본문에 ${c}회로 많습니다. ${c - KW_MAX}회 이상 덜어 ${KW_MAX}회 이하로 줄이세요(그 자리는 주제어로 바꿔도 됩니다).`
+      : `지금 본문에 ${c}회로 괜찮습니다. 그대로 두세요.`);
+  }).join(" / ");
+  const how = n >= FIT_MIN && n <= FIT_MAX
+    ? "분량은 이미 맞습니다. 키워드를 고치면서 늘거나 준 만큼만 다른 문장으로 맞춰 분량을 유지하세요."
+    : n > FIT_MAX
+    ? `약 ${diff}자를 덜어내세요(한국어 문장 하나가 보통 35~45자이니 문장 ${Math.round(diff / 40)}개 안팎). 겹치는 설명, 같은 뜻을 두 번 말한 문장, 덜 중요한 예시부터 줄입니다.`
+    : `약 ${diff}자를 보태세요(문장 ${Math.round(diff / 40)}개 안팎). 같은 말 반복이나 꾸밈말로 채우지 말고, 사실 자료 안에서 독자에게 실제로 도움이 되는 설명(이유·주의할 점·비교 기준)을 더합니다.`;
+  return `아래는 네이버 블로그 초안입니다. 본문 분량과 대표 키워드 횟수만 고쳐 주세요.
+
+[분량]
+- 지금 본문(=== 본문 시작 === ~ === 본문 끝 === 사이)은 공백·줄바꿈과 [📸 이미지: …] 같은 대괄호 안내 줄을 빼고 ${n.toLocaleString()}자입니다. 이 숫자는 프로그램이 정확히 센 값입니다.
+- 목표는 ${FIT_MIN.toLocaleString()}~${FIT_MAX.toLocaleString()}자입니다(내용이 적은 주제는 1,000자 안팎, 많이 필요한 주제는 1,700자까지). ${how}
+
+[고칠 때 지킬 것]
+- 본문만 고칩니다. 기획 메모·제목·연락처·해시태그·네이버 셀프 체크·확인 필요는 내용 그대로 두되, 본문을 고쳐서 달라진 점이 있으면 셀프 체크·확인 필요만 맞춰 고칩니다.
+- 첫머리 핵심 답 2~3문장, 소제목, [📸 이미지: …] 사진 자리 표시, [사진 동의 확인] 표시는 남깁니다.
+- 대표 키워드 "${p.kw}": ${kwHow}
+- 사실 자료에 없는 사실·사례·숫자를 새로 만들지 않습니다.
+- 설명이나 인사 없이, 아래 글과 똑같은 형식(대괄호 표시와 === 본문 시작 === / === 본문 끝 ===)으로 글 전체를 다시 출력합니다.
+${memoKeep()}
+${DOCS_NOTE}
+
+[고칠 글]
+${text}`;
+}
+
+async function fitLength(p) {
+  let best = lastText, bestN = bodyLen(best);
+  const done = () => bestN >= FIT_MIN && bestN <= FIT_MAX && kwOk(best, p.kw);
+  for (let round = 1; round <= FIT_ROUNDS; round++) {
+    if (done()) break;
+    if (!bestN) return;
+    progStep(1, `지금 ${bestN.toLocaleString()}자 → ${fitAim(bestN).toLocaleString()}자 안팎으로 (${round}/${FIT_ROUNDS})`);
+    statusEl.textContent = `분량·키워드 맞추는 중 (${round}/${FIT_ROUNDS}) — 지금 ${bestN.toLocaleString()}자·키워드 ${kwCount(best, p.kw)}회 → ${fitAim(bestN).toLocaleString()}자 안팎·${KW_MIN}~${KW_MAX}회로…`;
+    let r;
+    try {
+      r = await sample(fitPrompt(p, best, bestN), { signal: ctl.signal, cache: false, writer: "blog", onText: ({ text }) => progSay(`분량 맞추며 다시 쓰는 중 · 지금 ${text.length.toLocaleString()}자`) });
+    } catch (e) {
+      // 고치다 실패하거나 멈추면 그때까지 가장 나은 글을 그대로 둔다
+      statusEl.textContent = e.code === "cancelled"
+        ? `분량 맞추기를 멈췄어요. 본문 ${bestN.toLocaleString()}자 글을 남겨 뒀어요.`
+        : `분량 맞추기가 안 됐어요 (${errText(e)}). 본문 ${bestN.toLocaleString()}자 글을 남겨 뒀어요.`;
+      return;
+    }
+    const n = bodyLen(r.text);
+    if (!r.truncated && n && fitScore(r.text, p.kw) < fitScore(best, p.kw)) {
+      best = r.text; bestN = n;
+      lastText = best; showDraft(best); updateStats(best, true);
+    }
+  }
+  statusEl.textContent = done()
+    ? `다 썼어요. 분량·키워드도 맞췄어요 (본문 ${bestN.toLocaleString()}자, 키워드 ${kwCount(best, p.kw)}회).`
+    : `다 썼어요. ${FIT_ROUNDS}번 맞춰 봤지만 본문 ${bestN.toLocaleString()}자, 키워드 ${kwCount(best, p.kw)}회예요. 직접 조금 다듬거나 다시 쓰기를 눌러 주세요.`;
+}
+
+// ── 금칙어 확인 ─────────────────────────────────────────
+// 다 쓴 글에 금칙어(과장·결과 보장 표현)가 있으면 그 말만 바꿔 다시 쓴다. 최대 BANNED_ROUNDS번.
+const BANNED_ROUNDS = 2;
+const bannedIn = text => BANNED.filter(w => (text || "").includes(w));
+
+function bannedPrompt(text, found) {
+  return `아래는 네이버 블로그 초안입니다. 쓰면 안 되는 말(금칙어)이 들어 있습니다. 그 말만 다른 표현으로 바꾼 완성본을 주세요.
+
+[바꿀 말 — 글 어디에도 남기지 않습니다(제목·본문·해시태그 모두)]
+${found.map(w => `- "${w}"`).join("\n")}
+
+[고칠 때 지킬 것]
+- 금칙어가 들어간 문장만 고칩니다. 나머지 문장·구성·분량은 그대로 둡니다.
+- 사실 자료에 없는 사실·사례·숫자를 새로 만들지 않습니다.
+- 설명이나 인사 없이, 아래 글과 똑같은 형식(대괄호 표시와 === 본문 시작 === / === 본문 끝 ===)으로 글 전체를 다시 출력합니다.
+${memoKeep()}
+${DOCS_NOTE}
+
+[고칠 글]
+${text}`;
+}
+
+async function fixBanned() {
+  for (let round = 1; round <= BANNED_ROUNDS; round++) {
+    const found = bannedIn(lastText);
+    if (!found.length) return;
+    const keep = statusEl.textContent;
+    progStep(2, `금칙어 ${found.join(", ")} 바꾸는 중 (${round}/${BANNED_ROUNDS})`);
+    statusEl.textContent = `금칙어(${found.join(", ")})를 다른 말로 바꾸는 중 (${round}/${BANNED_ROUNDS})…`;
+    let out;
+    try { out = await sample(bannedPrompt(lastText, found), { signal: ctl.signal, cache: false, writer: "blog", onText: ({ text }) => progSay(`금칙어를 바꿔 다시 쓰는 중 · 지금 ${text.length.toLocaleString()}자`) }); }
+    catch (e) { statusEl.textContent = e.code === "cancelled" ? "금칙어 바꾸기를 멈췄어요." : `금칙어를 바꾸지 못했어요 (${errText(e)}).`; return; }
+    if (out.truncated || !bodyOf(out.text)) { statusEl.textContent = "고친 글이 중간에 끊겨서 이전 글을 남겨 뒀어요."; return; }
+    lastText = out.text; showDraft(out.text); updateStats(out.text, true);
+    statusEl.textContent = keep;
+  }
+  const left = bannedIn(lastText);
+  if (left.length) statusEl.textContent = `다 썼어요. 다만 금칙어(${left.join(", ")})가 남아 있어요. 아래에서 직접 바꾼 뒤 저장해 주세요.`;
+}
+
+let planText = "";          // ① 제목 단계 결과 (제목 후보 표)
+let titleRows = [];         // 화면 제목 표: OpenAI 안 [{title, kind, why, ai}]
+// 쓰고·맞추는 과정은 뒤에서 돌리고, 다 된 글을 화면에 보여 준다
+let quiet = false;
+function showDraft(text) { if (!quiet) draftEl.textContent = text; }
+
+// 뒤에서 쓰는 동안 멈춘 것처럼 보이지 않게: 지금 단계·쓴 글자 수·지난 시간을 1초마다 보여 준다
+// 진행 칸은 누른 버튼 바로 아래에 따로 나온다: ① 제목 만들기 / 방향 메모로 다시 만들기 / ③ 본문 쓰기
+let progressEl = $("progress-titles");
+let progT0 = 0, progTimer = null, progSteps = [], progNote = "";
+function progStart(names, where) {
+  if (progressEl) progressEl.hidden = true;
+  progressEl = $(where);
+  progSteps = names.map(name => ({ name, st: "wait" })); progT0 = Date.now(); progNote = "";
+  progressEl.hidden = false; clearInterval(progTimer); progTimer = setInterval(progDraw, 1000); progDraw();
+}
+function progStep(i, note = "") {
+  progSteps.forEach((s, k) => { s.st = k < i || (k > i && s.st === "done") ? "done" : k === i ? "run" : "wait"; });
+  progNote = note; progDraw();
+}
+function progSay(note) { progNote = note; if (progTimer) progDraw(); }
+function progEnd() { clearInterval(progTimer); progTimer = null; progressEl.hidden = true; }
+function progDraw() {
+  const sec = Math.floor((Date.now() - progT0) / 1000);
+  const took = sec >= 60 ? `${Math.floor(sec / 60)}분 ${sec % 60}초` : `${sec}초`;
+  progressEl.innerHTML = `<div class="prog-steps">${progSteps.map(s =>
+    `<span class="prog ${s.st}">${s.st === "done" ? "✓" : s.st === "run" ? "●" : "○"} ${esc(s.name)}</span>`).join("")}</div>`
+    + `<small>${progNote ? esc(progNote) + " · " : ""}${took} 지났어요 — 멈춘 게 아니라 쓰고 있어요</small>`;
+}
+const titlePick = $("title-pick"), titleList = $("title-list"), titleEdit = $("title-edit"), goBodyBtn = $("go-body");
+
+// 두 단계가 같이 쓰는 스트리밍 실행
+async function stream(prompt, waitMsg, writer = "") {
+  ctl = new AbortController();
+  statusEl.textContent = waitMsg;
+  draftEl.textContent = ""; draftEl.hidden = false; $("edit-box").hidden = true; statsEl.hidden = true; lastText = "";
+  // 블로그 제목·본문은 콘솔 작가처럼 인터넷 자료를 찾으며 쓴다 (서버가 웹 검색·웹페이지 읽기만 허용)
+  const { text, truncated } = await sample(prompt, {
+    signal: ctl.signal, cache: false, research: true, writer,
+    onText: ({ text }) => {
+      statusEl.textContent = quiet ? waitMsg : "쓰는 중…";
+      progSay(`지금 ${text.length.toLocaleString()}자 썼어요`);
+      showDraft(text); lastText = text; updateStats(text, false);
+    },
+  });
+  lastText = text; showDraft(text); updateStats(text, true);
+  return truncated;
+}
+
+function failed(e) {
+  if (e.text) { showDraft(e.text); lastText = e.text; updateStats(e.text, true); }
+  statusEl.textContent = e.code === "cancelled" ? "멈췄어요." : errText(e);
+}
+
+function busy(on) {
+  goBtn.disabled = goBodyBtn.disabled = $("redo-titles").disabled = on || !sample;
+  stopBtn.hidden = !on;
+  if (on) { copyBtn.disabled = copyTitleBtn.disabled = $("copy-tags").disabled = true; $("best-title").hidden = true; }
+}
+
+// ① 제목 만들기
+async function writeTitles(opts) {
+  const p = pickedItem();
+  if (!p || !sample) return;
+  // 다시 만들기: 사용자 방향 메모 + 마음에 안 든 제목을 넘긴다
+  const redo = opts && opts.redo ? ($("title-redo").value.trim() || "앞 제목들과 다른 각도로") : "";
+  const prev = redo ? titleRows.map(x => x.title) : [];
+  // 다시 만들기는 기존 제목 표를 그대로 둔 채(화면이 튀지 않게) 그 버튼 아래에서 진행을 보여 준다
+  const oldPlan = planText;   // 다시 만들기가 실패하면 보이는 표와 맞게 되돌린다
+  writingP = p; planText = ""; if (!redo) titlePick.hidden = true; blogP = null; fuUpdate();
+  quiet = true; draftEl.textContent = "";
+  busy(true);
+  try {
+    // 먼저 지금 상위 글을 읽는다 → 프롬프트에 "이 글들을 이겨라"로 들어간다 (본문 단계도 같은 결과를 쓴다)
+    progStart(["상위 글 읽기", "제목 만들기"], redo ? "progress-redo" : "progress-titles"); progStep(0, `"${p.kw}" 네이버 상위 글`);
+    statusEl.textContent = `"${p.kw}" 지금 네이버 상위 글을 읽는 중…`;
+    { const [serp, news] = await Promise.all([fetchSerp(p.kw), fetchNews(p.kw)]); writingP = { ...p, serp, news }; }
+    statusEl.textContent = writingP.serp.length
+      ? `상위 글 ${writingP.serp.length}개를 읽었어요 (업체 글 ${writingP.serp.filter(x => x.biz).length}개${writingP.serp.some(x => x.ours) ? ", 우리 글 " + writingP.serp.find(x => x.ours).rank + "위" : ""}).`
+      : "상위 글을 못 읽었어요. 그래도 제목을 만들게요.";
+    progStep(1, redo ? "사용자 방향 메모로 다시" : "");
+    const titlePrompt = buildPrompt(writingP, $("memo").value.trim(), { stage: "titles", redo, prev });
+    const truncated = await stream(titlePrompt, "OpenAI가 키워드를 분석하고 제목을 만드는 중… (1~2분 걸려요)");
+    const ts = titlesOf(lastText);
+    if (truncated || !ts.length) { if (redo) planText = oldPlan; statusEl.textContent = "제목을 못 만들었어요. 다시 눌러 주세요."; return; }
+    planText = lastText;
+    titleRows = ts.map(t => ({ ...t, ai: "OpenAI" }));
+    const num = { OpenAI: 0 };
+    titleList.innerHTML = `<table class="title-table"><thead><tr><th></th><th>AI</th><th>#</th><th>제목</th><th>글자 수</th><th>유형 · 이유</th></tr></thead><tbody>`
+      + titleRows.map((t, i) => {
+        const [len, at] = titleCheck(t.title, p.kw);
+        return `<tr class="ai-openai"><td><input type="radio" name="title-pick" id="tp-${i}" value="${i}"${i === 0 ? " checked" : ""}></td>`
+          + `<td class="ai">${esc(t.ai)}</td><td class="n">${++num[t.ai]}</td>`
+          + `<td><label for="tp-${i}">${esc(t.title)}</label><small>${esc(at)}</small></td><td class="len">${esc(len)}</td>`
+          + `<td>${esc([t.kind, t.why].filter(Boolean).join(" · "))}</td></tr>`;
+      }).join("") + `</tbody></table>`;
+    titleEdit.value = ts[0].title;
+    titlePick.hidden = false;
+    statusEl.textContent = `OpenAI 제목 ${ts.length}개를 만들었어요.`
+      + " 1순위가 골라져 있어요. 바꾸거나 고친 뒤 '이 제목으로 본문 쓰기'를 누르세요.";
+    titlePick.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+  } catch (e) { failed(e); }
+  finally { progEnd(); quiet = false; busy(false); goBtn.textContent = "① 제목 다시 만들기"; syncBody(); }
+}
+
+// ③ 고른 제목으로 본문 쓰기
+async function writeBody() {
+  const p = writingP, title = titleEdit.value.trim().replace(/\s+/g, " ");
+  // 그냥 멈추지 말고 왜 못 쓰는지 알려 준다
+  if (!p || !planText) { statusEl.textContent = "먼저 '제목 후보 만들기'를 눌러 제목 후보를 받아 주세요. (화면을 새로고침했다면 제목을 다시 만들어야 해요)"; return; }
+  if (!title) { statusEl.textContent = "본문을 쓸 제목이 비어 있어요. 표에서 제목을 고르거나 직접 적어 주세요."; return; }
+  if (!sample) return;
+  quiet = true; draftEl.textContent = "";
+  let ok = false;
+  busy(true);
+  progStart(["본문 쓰기", "분량 맞추기", "금칙어 확인"], "progress-body"); progStep(0, "제목에 맞춰 본문을 쓰는 중");
+  try {
+    const truncated = await stream(buildPrompt(p, $("memo").value.trim(), { stage: "body", title }),
+      "뒤에서 본문을 쓰는 중… (쓰기·분량 맞추기까지 2~4분 걸려요)", "blog");   // 본문은 OpenAI
+    if (truncated) statusEl.textContent = "글이 중간에 끊겼어요. '본문 다시 쓰기'를 눌러 주세요.";
+    if (!truncated) await fitLength(p);
+    if (!truncated && lastText) { progStep(2, "금칙어가 있는지 보는 중"); await fixBanned(); ok = !!bodyOf(lastText); }
+  } catch (e) { failed(e); }
+  finally {
+    progEnd();
+    quiet = false;
+    busy(false);
+    goBodyBtn.textContent = "본문 다시 쓰기";
+    if (lastText) { showDraft(lastText); updateStats(lastText, true); }
+    // 콘솔 글과 같게: 보여 준 최종본은 content/에 저장
+    if (ok) { saveFinal(p, title); openEditor(); }
+    copyBtn.disabled = $("copy-tags").disabled = !ok;
+    showBestTitle();
+    blogP = ok ? settledP(p, lastText) : null;
+    fuUpdate();
+  }
+}
+
+// 사용자가 고친 본문을 저장된 글 파일에 반영하고 기다린다 (유튜브 대본·썸네일이 고친 글로 만들어지게, 2026-10-28)
+async function saveEdits() {
+  if (!$("edit-box").hidden && $("edit-text").value.trim() && $("edit-text").value.trim() !== (bodyOf(lastText) || "").trim()) {
+    $("edit-save").click();   // 저장 안 한 고침이 있으면 먼저 반영
+  }
+  if (!lastSavedFile || !bodyOf(lastText)) return true;
+  // 저장이 안 됐으면(금칙어 등) 다음 단계로 가지 않는다 — 화면 글과 파일이 달라지지 않게
+  try {
+    const res = await fetch("/api/save-edit", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ file: lastSavedFile, body: bodyOf(lastText) }) });
+    if (!res.ok) { statusEl.textContent = await res.text(); return false; }
+  } catch { statusEl.textContent = "고친 글을 저장하지 못했어요. 서버가 켜져 있는지 확인해 주세요."; return false; }
+  // 아래 칸에서 같은 글을 골라 둔 상태면 그 글도 고친 내용으로 바꾼다
+  if (fuSrc && fuSrc.file === lastSavedFile) fuSrc.text = lastText;
+  return true;
+}
+
+// 다 쓴 글은 초안으로 보여 주지 않고 본문 칸에 바로 넣는다. 사용자가 고쳐 저장한 이 글이 최종본이다
+//
+function openEditor() {
+  $("edit-text").value = bodyOf(lastText) || "";
+  $("edit-box").hidden = false; $("edit-status").textContent = "";
+  draftEl.hidden = true;
+}
+$("edit-save").addEventListener("click", async () => {
+  const body = $("edit-text").value.replace(/\s+$/, "");
+  if (!body.trim()) { $("edit-status").textContent = "본문이 비었어요."; return; }
+  // 본문 자리는 bodyOf 와 똑같이 찾는다. 작가가 '=== 본문 끝 ==='을 빼먹은 글도 있어서, 끝 표시가 없으면
+  // 다음 [칸] 앞까지를 본문으로 보고 끝 표시를 넣어 준다 (끝 표시가 없어 저장이 안 되던 문제)
+  const i = lastText.indexOf("=== 본문 시작 ===");
+  if (i < 0) { lastText = `=== 본문 시작 ===\n${body}\n=== 본문 끝 ===\n\n` + lastText; }
+  else {
+    const from = i + "=== 본문 시작 ===".length;
+    let j = lastText.indexOf("=== 본문 끝 ===", from);
+    if (j < 0) {
+      const next = lastText.slice(from).search(/\n\[[^\]\n]+\]\s*\n/);
+      j = next < 0 ? lastText.length : from + next;
+      lastText = lastText.slice(0, j) + "\n=== 본문 끝 ===" + lastText.slice(j);
+      j = lastText.indexOf("=== 본문 끝 ===", from);
+    }
+    lastText = lastText.slice(0, i) + "=== 본문 시작 ===\n" + body + "\n" + lastText.slice(j);
+  }
+  draftEl.textContent = lastText;
+  let msg = "고쳤어요. 본문 복사도 고친 글로 돼요.";
+  if (lastSavedFile) {
+    try {
+      const res = await fetch("/api/save-edit", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ file: lastSavedFile, body }) });
+      msg += res.ok ? ` (content/${lastSavedFile}에도 저장)` : " (파일 저장은 못 했어요: " + (await res.text()) + ")";
+    } catch { msg += " (파일 저장은 못 했어요)"; }
+  }
+  $("edit-status").textContent = msg; statusEl.textContent = msg;
+});
+
+// 직접 쓴 글: 금칙어만 걸러 저장한다
+$("own-go").addEventListener("click", async () => {
+  const title = $("own-title").value.trim(), body = $("own-body").value.trim(), st = $("own-status");
+  if (!title || !body) { st.textContent = "제목과 본문을 둘 다 넣어 주세요."; return; }
+  const p = pickedItem() || { kw: $("d-kw")?.value.trim() || title.split(/[｜|,]/)[0].trim(), topic: title, who: "", st: "B", custom: true };
+  lastText = `[제목]\n${title}\n\n=== 본문 시작 ===\n${body}\n=== 본문 끝 ===\n`;
+  titleEdit.value = title;
+  draftEl.textContent = "";
+  try {
+    const res = await fetch("/api/save", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: lastText, title, kw: p.kw, topic: p.topic || title, audience: p.who || "", own: true }) });
+    if (!res.ok) { st.textContent = await res.text(); return; }
+    const d = await res.json();
+    if (!d.file) throw new Error();
+    lastSavedFile = d.file; loadFuSrc();
+    st.textContent = `저장했어요: content/${d.file}. 아래에서 복사·썸네일·유튜브를 이어서 하세요.`;
+  } catch { st.textContent = "저장하지 못했어요. 다시 눌러 주세요."; return; }
+  writingP = p; blogP = { ...p, topic: title };
+  copyBtn.disabled = $("copy-tags").disabled = false;
+  showBestTitle(); openEditor(); fuUpdate();
+  $("own-box").open = false;
+});
+
+async function saveFinal(p, title) {
+  try {
+    const res = await fetch("/api/save", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: lastText, title, kw: p.kw, topic: p.topic || p.kw, audience: p.who || "" }) });
+    if (!res.ok) { statusEl.textContent += " " + (await res.text()); return; }
+    const d = await res.json();
+    if (d.file) { statusEl.textContent += ` 저장했어요: content/${d.file}`; lastSavedFile = d.file; loadFuSrc(); }
+  } catch { statusEl.textContent += " (저장은 못 했어요. 본문 복사로 옮겨 주세요.)"; }
+}
+
+titleList.addEventListener("change", e => {
+  const i = Number(e.target.value);
+  if (titleRows[i]) titleEdit.value = titleRows[i].title;
+  syncBody();
+});
+// 제목 확인: 글자 수 · 키워드 포함 (SEO 기준). 키워드를 쉼표로 여러 개 넣으면 각각 확인한다. 글자 수는 참고로만 보여 준다(제한 없음)
+function titleCheck(t, kw) {
+  const flat = t.replace(/\s/g, "");
+  // 사용자가 넣은 키워드는 모두 제목에
+  const ks = (kw || "").split(/[,，]/).map(k => k.trim()).filter(Boolean).map(k => k.replace(/\s/g, ""));
+  const missing = ks.filter(k => !flat.includes(k));
+  const front = ks.some(k => flat.startsWith(k));
+  const at = !ks.length ? "" : missing.length === 0 ? (ks.length >= 2 ? "키워드 모두 ✓" : "키워드 ✓") + (front ? " · 맨 앞 ✓" : "")
+    : missing.length === ks.length ? "제목에 키워드 없음" : `빠진 키워드: ${missing.join(", ")}`;
+  // 길이 목표 40자 안팎, 50자 넘으면 줄임 (SEO 기준)
+  return [`${t.length}자${t.length > 50 ? " · 길어요" : ""}`, at];
+}
+function syncBody() {
+  // 꺼진 버튼은 눌러도 반응이 없어 사용자가 헷갈린다 → 쓰는 중이 아니면 켜 두고, 못 쓰는 이유는 writeBody가 알려 준다
+  goBodyBtn.disabled = !sample;
+}
+titleEdit.addEventListener("input", syncBody);
+goBodyBtn.addEventListener("click", writeBody);
+
+goBtn.addEventListener("click", () => writeTitles());
+$("redo-titles").addEventListener("click", () => writeTitles({ redo: true }));
+stopBtn.addEventListener("click", () => ctl?.abort());
+
+// 클립보드가 막혀 있으면 숨긴 입력칸으로 한 번 더 시도한다.
+async function copyText(str) {
+  try { await navigator.clipboard.writeText(str); return true; } catch {}
+  const ta = document.createElement("textarea");
+  ta.value = str; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch {}
+  ta.remove();
+  return ok;
+}
+
+$("copy-tags").addEventListener("click", async () => {
+  const tags = sectionOf(lastText, "해시태그").replace(/\(.*?\)/g, "").trim();
+  statusEl.textContent = tags && await copyText(tags) ? "해시태그를 복사했어요. 네이버 태그 칸에 붙여 넣으세요." : "해시태그가 없어요.";
+});
+
+copyTitleBtn.addEventListener("click", async () => {
+  const t = titleOf(lastText) || titleEdit.value.trim();
+  if (!t) return;
+  statusEl.textContent = await copyText(t)
+    ? `제목을 복사했어요: ${t}`
+    : "복사가 안 됐어요. 위 1순위 제목을 직접 선택해서 복사해 주세요.";
+});
+
+// ── 네이버에 바로 붙여 넣을 글 ──
+// ###·** 같은 표시를 빼고, 소제목·핵심은 굵게, 사진 자리는 노란 줄로, 사용자용 메모와 연락처 블록은 뺀다
+//.
+function sectionOf(text, name) {
+  const m = text.match(new RegExp(`^\\[${name}\\]\\s*\\n([\\s\\S]*?)(?=^\\[[^\\]\\n]+\\]\\s*$|$(?![\\s\\S]))`, "m"));
+  return m ? m[1].trim() : "";
+}
+function naverPost(text) {
+  const body = bodyOf(text) || text;
+  const lines = body.split("\n");
+  const plain = [], html = [];
+  for (let raw of lines) {
+    let s = raw.replace(/\s*\[사진 동의 확인\]/g, "").trimEnd();
+    if (/^\s*\[(발행 시|연락처\]|근거)/.test(s)) continue;
+    // 본문에 연락처 블록이 들어 있어도 뺀다: 상호만 있는 줄, 주소·전화·메일 줄
+    const photo = s.match(/^\s*\[(?:📸\s*)?(?:이미지|사진)\s*[:：]\s*([^\]/]+)/);
+    if (photo) {
+      const what = photo[1].trim();
+      plain.push(`📷 사진 넣을 자리: ${what}`);
+      html.push(`<p style="background:#fff3c4">📷 사진 넣을 자리: ${esc(what)}</p>`);
+      continue;
+    }
+    const head = s.match(/^\s*#{1,4}\s*(.+)$/);
+    const isHead = head || /^\s*[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(s) && s.length < 60;
+    const txt = (head ? head[1] : s).replace(/\*\*(.+?)\*\*/g, "$1");
+    plain.push(txt);
+    if (!txt.trim()) { html.push("<p><br></p>"); continue; }
+    const inner = esc(head ? head[1] : s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+    html.push(isHead ? `<p><b style="font-size:1.2em">${inner.replace(/<\/?b>/g, "")}</b></p>` : `<p>${inner}</p>`);
+  }
+  return { plain: plain.join("\n").replace(/\n{3,}/g, "\n\n").trim(), html: html.join("") };
+}
+// 폰에서 보기 좋은 네이버 글 모양: 글자는 하나도 바꾸지 않고 가운데 정렬·넉넉한 줄 간격·소제목 크게·문단 사이 한 줄만
+function mobilePost(body) {
+  // 해시태그 줄과 그 앞 '---' 줄은 뺀다
+  const src = body.replace(/^\s*#\s+.+\n+/, "").replace(/\n\s*---\s*\n(\s*#\S+(\s+#\S+)*\s*)+$/, "\n").replace(/^\s*#[^\s#][^\n]*$/gm, l => /^\s*(#\S+\s*)+$/.test(l) ? "" : l);
+  const { plain, html } = naverPost(src);   // 맨 위 '# 제목' 줄은 제목 칸에 따로 있으니 본문에서만 뺌
+  const P = 'style="text-align:left;font-size:16px;line-height:1.9;margin:0 0 4px;word-break:keep-all"';
+  const out = html
+    .replace(/<p><br><\/p>/g, '<p style="margin:0;line-height:1;font-size:12px"><br></p>')
+    .replace(/<p><b style="font-size:1.2em">(.*?)<\/b><\/p>/g, '<p style="text-align:left;font-size:19px;line-height:1.6;margin:28px 0 12px"><b>$1</b></p>')
+    .replace(/<p style="background:#fff3c4">/g, '<p style="text-align:left;background:#fff3c4;margin:10px 0">')
+    .replace(/<p>(#[^<]*)<\/p>/g, '<p style="text-align:left;font-size:14px;color:#3b6fd8;line-height:1.8">$1</p>')
+    .replace(/<p>---<\/p>/g, '<p style="text-align:left;color:#bbb">─────</p>')
+    .replace(/<p>“(.*?)”<\/p>/g, '<p style="text-align:left;font-size:17px;line-height:1.8;color:#1f3a8a;margin:10px 0">“$1”</p>')
+    .replace(/<p>/g, `<p ${P}>`);
+  return { plain, html: out };
+}
+async function copyRich({ plain, html }) {
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([plain], { type: "text/plain" }) })]);
+    return true;
+  } catch { return copyText(plain); }
+}
+copyBtn.addEventListener("click", async () => {
+  // 고치던 중이면 먼저 반영하고, 복사할 때마다 지금 본문을 content/ 파일에 다시 저장한다
+  if (!(await saveEdits())) return;   // 저장이 안 됐으면(금칙어 등) 복사하지 않는다
+  if (await copyRich(naverPost(lastText))) { statusEl.textContent = "본문을 저장하고 복사했어요. 네이버 블로그 글쓰기에 그대로 붙여 넣으세요. 노란 줄 자리에 사진을 넣고 그 줄은 지우면 돼요."; return; }
+  const r = document.createRange(); r.selectNodeContents(draftEl);
+  const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  statusEl.textContent = "글 전체를 선택해 뒀어요. Ctrl+C로 복사하세요.";
+});
+
+
+// ── 키워드 직접 넣기 ─────────────────────────────────────
+const dKw = $("d-kw"), dPick = $("d-pick");
+const dSync = () => { dPick.disabled = !dKw.value.trim(); $("d-pick-top").disabled = dPick.disabled; };
+$("d-pick-top").addEventListener("click", () => dPick.click());
+dKw.addEventListener("input", dSync); dSync();
+dKw.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing && dKw.value.trim()) dPick.click(); });
+// 키워드는 3개까지
+const KW_PICK_MAX = 3;
+const kwTooMany = v => { const l = v.split(/[,，]/).map(k => k.trim()).filter(Boolean);
+  return l.length > KW_PICK_MAX; };
+dPick.addEventListener("click", () => {
+  const kw = dKw.value.trim().replace(/\s+/g, " ");
+  if (!kw) return;
+  // 안 될 때 까닭을 버튼 옆에 보여 준다
+  if (!sample) { $("d-status").textContent = "OpenAI API 열쇠가 없어 글쓰기가 안 돼요."; return; }
+  if (!stopBtn.hidden) { $("d-status").textContent = "지금 다른 글을 쓰는 중이에요. 끝나거나 아래 '멈추기'를 누른 뒤 다시 눌러 주세요."; return; }
+  if (kwTooMany(kw)) { statusEl.textContent = $("d-status").textContent = "키워드는 3개까지 넣어 주세요(쉼표로 나눠서)."; dKw.focus(); return; }
+  $("d-status").textContent = "제목 후보를 만드는 중이에요… 아래로 이동해요.";
+  const st = document.querySelector('input[name="d-stage"]:checked')?.value || "auto";
+  picked = { custom: { custom: true, kw, st, topic: $("d-topic").value.trim(), who: "", why: "", type: "직접 넣은 키워드", flag: "" } };
+  goBtn.textContent = "① 제목 만들기"; titlePick.hidden = true; planText = ""; titleRows = []; goBodyBtn.textContent = "이 제목으로 본문 쓰기";
+  showPicked();
+  statusEl.textContent = "";
+  $("writer").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  // 키워드를 넣고 버튼 하나로 바로 제목 후보까지 만든다
+  if (!goBtn.disabled) goBtn.click();
+});
+
+// 사용자가 넣은 제목으로 바로 본문: ① 제목 단계처럼 상위 글을 먼저 읽고, 제목 칸에 넣은 뒤 ③과 같은 writeBody
+$("d-title-go").addEventListener("click", async () => {
+  const title = $("d-title").value.trim().replace(/\s+/g, " "), btn = $("d-title-go");
+  if (!title) { statusEl.textContent = "제목을 넣어 주세요."; return; }
+  if (!sample || !stopBtn.hidden || btn.disabled) return;   // 다른 글을 쓰는 중이면 겹치지 않게
+  // 제목이 "[겨울 캠핑 추천] …"처럼 대괄호로 시작하면 괄호 안 말만 키워드로(괄호째 넣으면 본문에 "[…]"를 그대로 따옴)
+  const bracket = title.match(/^\[([^\]]+)\]/);
+  const kw = dKw.value.trim().replace(/\s+/g, " ") || (bracket ? bracket[1].trim() : title.split(/[｜|,]/)[0].trim());
+  if (kwTooMany(kw)) { statusEl.textContent = "키워드는 3개까지 넣어 주세요."; dKw.focus(); return; }
+  const st = document.querySelector('input[name="d-stage"]:checked')?.value || "auto";
+  picked = { custom: { custom: true, kw, st, topic: $("d-topic").value.trim() || title, who: "", why: "", type: "사용자가 넣은 제목", flag: "" } };
+  showPicked();
+  btn.disabled = true;
+  try {
+    statusEl.textContent = `"${kw}" 지금 네이버 상위 글을 읽는 중…`;
+    { const [serp, news] = await Promise.all([fetchSerp(kw), fetchNews(kw)]); writingP = { ...pickedItem(), serp, news }; }
+  } finally { btn.disabled = false; }
+  planText = "(사용자가 넣은 제목)"; titleRows = []; blogP = null; fuUpdate();
+  titleList.innerHTML = `<p class="hint">사용자가 넣은 제목으로 바로 본문을 써요. 아래 제목을 고쳐 다시 눌러도 돼요.</p>`;
+  titleEdit.value = title; titlePick.hidden = false; goBodyBtn.textContent = "이 제목으로 본문 쓰기";
+  $("writer").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  await writeBody();
+});
+
+async function localSample(prompt, { signal, onText, research = false, writer = "" }) {
+  let res;
+  try {
+    res = await fetch("/api/write", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt, research, docs: true, writer }), signal,
+    });
+  } catch (e) {
+    throw e.name === "AbortError" ? { code: "cancelled" } : { code: "local_error", message: "로컬 서버에 연결이 안 돼요. server.py가 켜져 있는지 확인해 주세요." };
+  }
+  if (!res.ok) throw { code: "local_error", message: await res.text() };
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let text = "";
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const delta = dec.decode(value, { stream: true });
+      if (!delta) continue;
+      text += delta;
+      onText?.({ text, delta });
+    }
+  } catch (e) {
+    throw e.name === "AbortError" ? { code: "cancelled", text } : { code: "upstream_error", text };
+  }
+  if (!text.trim()) throw { code: "empty_completion" };
+  // 서버는 실패하면 맨 끝에 "[오류] …" 한 줄을 붙인다. 글이 거의 없을 때만 오류로 본다.
+  const err = text.match(/(?:^|\n\n)\[오류\] ([^\n]*)$/);
+  if (err && text.replace(/\s/g, "").length < 400) throw { code: "local_error", message: err[1] };
+  return { text, truncated: false };
+}
+
+// ── 이어 만들기: 블로그 글 → 인스타 릴스 · 유튜브 ─────────────────
+// 블로그 글(기획 메모·본문)을 그대로 넘겨서 같은 질문·강점·증거로 영상 기획을 만든다.
+
+
+
+
+// 대본이 나오면 버튼 하나로 이미지 → 카드뉴스 → 유튜브 영상
+let ytFolder = "";
+async function openEdit(which) {
+  const st = $("yt-status"), folder = await ytFolderOf();
+  if (!folder) { st.textContent = "이 글로 만든 대본이 아직 없어요. 먼저 '유튜브 대본 + 카드뉴스 원고 쓰기'를 누르거나, 위 '바탕 블로그 글' 목록에서 대본을 만든 글을 골라 주세요."; return; }
+  ytFolder = folder;
+  showEdit(await (await fetch("/api/script?folder=" + encodeURIComponent(folder))).json(), which);
+  st.textContent = `${which === "cards" ? "카드뉴스 원고를" : which === "reels" ? "릴스 문장을" : "유튜브 대본을"} 불러왔어요 (카드뉴스/${folder}). 이상한 곳만 고치고 그 칸 아래 '…만 저장'을 누르세요.`;
+}
+$("yt-fix").addEventListener("click", () => openEdit("script"));
+$("yt-fix-cards").addEventListener("click", () => openEdit("cards"));
+$("yt-fix-reels").addEventListener("click", () => openEdit("reels"));
+// 세 칸(유튜브 대본 · 릴스 = 카드뉴스 글 · 카드뉴스 원고)을 따로따로 저장한다. 보낸 칸만 파일에 쓴다
+//
+const PART_NAME = { script: "유튜브 대본", reels: "릴스 = 카드뉴스 글", cards: "카드뉴스 원고" };
+async function saveParts(parts, st) {
+  if (!ytFolder) { st.textContent = "대본 폴더를 찾지 못했어요."; return; }
+  const body = { folder: ytFolder };
+  parts.forEach(k => body[k] = $("yt-edit-" + k).value);
+  const res = await fetch("/api/script-save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!res.ok) { st.textContent = await res.text(); return; }
+  const d = await res.json();
+  st.textContent = d.banned && d.banned.length ? "저장했지만 금칙어가 있어요: " + d.banned.join(", ") + " — 고친 뒤 다시 저장하세요."
+    : (parts.length === 1 ? PART_NAME[parts[0]] + "을(를) 저장했어요." : "세 칸 모두 저장했어요.")
+      + ((d.card_bad || []).length ? " ⚠ 카드 원고 모양을 고쳐 주세요: " + d.card_bad.join(" / ") + "." : "")
+      + (d.pics_reset ? " 원고가 바뀌어서 '확인했어요'와 '그림 확인'을 풀었어요. 고친 원고를 읽고 다시 확인을 누르면 고친 원고로 영상·카드를 새로 만들어요." : "");
+  // 카드 제목 = 릴스 문장: 서버가 맞춰 준 짝 칸을 다시 보여 준다 (유튜브 대본 칸은 건드리지 않는다)
+  if (parts.includes("reels") || parts.includes("cards")) {
+    const s = await (await fetch("/api/script?folder=" + encodeURIComponent(ytFolder))).json();
+    $("yt-edit-reels").value = s.reels_raw || ""; $("yt-edit-cards").value = s.cards_raw || "";
+    if (parts.length === 1) st.textContent += parts[0] === "reels" ? " 카드뉴스 원고 제목도 같게 바꿨어요." : " 릴스 문장도 같게 바꿨어요.";
+  }
+  if (window.mediaOpen) window.mediaOpen(ytFolder, true);   // 아래 '대본 확인' 칸도 고친 대본으로
+  // 유튜브 대본만 고쳐 저장하면 그 대본으로 카드뉴스 원고·릴스·인스타 소개글을 자동으로 다시 맞춘다
+  //. '세 칸 모두 저장'은 사용자가 셋 다 고친 것이라 건드리지 않는다
+  if (parts.length === 1 && parts[0] === "script" && !(d.banned && d.banned.length)) {
+    st.textContent += " 고친 대본으로 카드뉴스·릴스·인스타 소개글을 다시 맞추는 중… (1~3분, 위 상태 줄에 보여요)";
+    await redo("cards");
+    st.textContent = "유튜브 대본을 저장했고, 카드뉴스·릴스·인스타 소개글도 고친 대본에 맞췄어요.";
+  }
+}
+document.querySelectorAll(".yt-part-save").forEach(b => b.addEventListener("click", () =>
+  saveParts([b.dataset.part], document.querySelector(`[data-part-status="${b.dataset.part}"]`))));
+$("yt-edit-save").addEventListener("click", () => saveParts(["script", "reels", "cards"], $("yt-edit-status")));
+// 대본을 만든 글을 고르면 [그림·영상] 버튼을 늘 보여 준다
+// OpenAI가 장면을 정하기 전: '원고 확인 → OpenAI에 그림 넘기기' / 정한 뒤: '영상 만들기'
+// 이어 만들기 버튼 상태: 그림 전 / 그림 뒤 확인 전 / 확인 뒤
+function makeButtons(d) {
+  const hasPics = (d.pics || 0) > 0;
+  $("yt-make-go").textContent = hasPics ? "그림 처음부터 다시 그리기" : "원고 확인했어요 → 그림 만들기";
+  $("yt-make-go").classList.toggle("primary", !hasPics);
+  $("yt-pics-see").hidden = !hasPics;
+  $("yt-pics-ok").hidden = !hasPics;
+  $("yt-pics-ok").textContent = d.pics_ok ? "영상 · 카드뉴스 · 릴스 다시 만들기" : "그림 확인했어요 → 영상 · 카드뉴스 · 릴스 · 소개글 만들기";
+  const redo = d.redo_pics || [];
+  $("yt-pics-redo").hidden = !redo.length;
+  $("yt-pics-redo").dataset.names = redo.join(",");
+  $("yt-pics-redo").textContent = `⚠ OpenAI가 못 그린 그림 ${redo.length}장 다시 그리기`;
+}
+// OpenAI가 그리다 멈춰 빠졌거나 다른 그림을 복사해 둔 그림만 다시 그린다
+async function redrawMissing(folder, names, st, after) {
+  st.textContent = `못 그린 그림 ${names.split(",").length}장 다시 그리는 중… (한 장에 1~3분, 창을 닫아도 계속 그려요)`;
+  const res = await fetch("/api/media-build", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ folder, redraw: names, note: "OpenAI가 그리다 멈춰 빠졌거나 다른 챕터 그림을 복사해 둔 자리다. 이 챕터 대본에 맞는 새 장면으로 그리고, 다른 챕터와 같은 장면·글자를 쓰지 않는다." }) });
+  const reader = res.body.getReader(), dec = new TextDecoder(); let log = "";
+  for (;;) {
+    const { done, value } = await reader.read(); if (done) break;
+    log += dec.decode(value, { stream: true });
+    const k = (log.match(/완성: /g) || []).length;
+    if (k) st.textContent = `다시 그리는 중… (${k}장 완성)`;
+  }
+  const stop = (log.match(/\[멈춤\][^\n]*/g) || []).pop();
+  st.textContent = stop ? stop.replace("[멈춤] ", "") : "다시 그렸어요. 그림을 보고 괜찮으면 '그림 확인했어요'를 누르세요.";
+  if (after) await after();
+  if (!stop) window.picPop(folder);
+}
+let showMakeSeq = 0;
+async function showMake() {
+  const seq = ++showMakeSeq;
+  try {
+    const folder = await ytFolderOf();
+    if (seq !== showMakeSeq) return;
+    if (!folder) { if (!ytFolder) $("yt-make").hidden = true; return; }
+    const d = await (await fetch("/api/script?folder=" + encodeURIComponent(folder))).json();
+    if (seq !== showMakeSeq) return;
+    ytFolder = folder;
+    // 대본을 만든 글을 고르면 대본·릴스·카드뉴스 칸을 다 펼쳐 보여 준다.
+    // 이미 펼쳐져 있으면 덮어쓰지 않는다
+    if ($("yt-edit").hidden) {
+      showEdit(d);
+      $("yt-status").textContent = `이 글로 만든 대본을 불러왔어요 (카드뉴스/${folder}). 고치려면 칸에서 바로 고치고 그 칸 아래 '…만 저장'을 누르세요.`;
+      if (window.mediaOpen) window.mediaOpen(folder, true);   // 아래 '카드뉴스 · 유튜브 영상' 칸도 같은 폴더로
+    } else makeButtons(d);
+    if (!$("yt-make-status").textContent) $("yt-make-status").textContent = `카드뉴스/${folder}`;
+    $("yt-make").hidden = false;
+  } catch {}
+}
+// 이 블로그 글로 만든 최근 대본 폴더 (방금 쓴 폴더가 있으면 그것)
+async function ytFolderOf() {
+  if (ytFolder) return ytFolder;
+  const file = srcFile();
+  const list = (await (await fetch("/api/media")).json()).folders || [];   // 최근 폴더가 앞에 온다
+  return (list.find(f => f.has_script && file && f.blog === "content/" + file) || {}).folder || "";
+}
+// which: "script"(유튜브 대본 칸만) / "cards"(릴스·카드뉴스 칸만) / 없으면 둘 다. 숨긴 칸은 저장하지 않는다
+// 칸을 숨기면 "유튜브 대본만 보여" 헷갈려서 세 칸은 늘 다 보여 주고, 누른 버튼 쪽으로만 화면을 옮긴다
+function showEdit(d, which) {
+  $("yt-draft").hidden = true;
+  $("yt-edit-script-box").hidden = false; $("yt-edit-card-box").hidden = false;
+  $("yt-edit-script").value = d.script_raw || ""; $("yt-edit-reels").value = d.reels_raw || "";
+  $("yt-edit-cards").value = d.cards_raw || "";
+  $("yt-edit-status").textContent = ""; $("yt-edit").hidden = false;
+  // 올릴 때 쓸 글은 아래 '카드뉴스 · 유튜브 영상' 칸 한 곳에만 둔다
+  $("yt-edit-upload").innerHTML = "";
+  // 버튼 이름: OpenAI가 장면을 정하기 전에는 '원고 확인', 정한 뒤에는 '영상 만들기'
+  makeButtons(d);
+  $("yt-make").hidden = false;
+  if (which) setTimeout(() => $(which === "cards" ? "yt-edit-cards-box" : which === "reels" ? "yt-edit-reels-box" : "yt-edit-script-box")
+                              .scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+}
+// 유튜브 대본만 / 카드뉴스 원고만 다시 쓰기. 카드만 다시 쓸 때는 칸에 고친 대본이 있으면 먼저 저장해 그 대본으로 쓴다
+// 대본을 다시 쓰는 동안에도 '카드뉴스 원고만 다시 쓰기'를 누를 수 있다.
+// 같은 원고 파일을 동시에 고치면 섞이므로, 눌러 두면 대본이 끝난 뒤 새 대본으로 이어서 쓴다.
+let redoRunning = "", cardsQueued = false;
+async function redo(kind) {
+  const st = $("yt-status"), btns = [$("yt-redo-script"), $("yt-redo-cards")];
+  if (redoRunning) {
+    if (kind === "cards" && redoRunning === "script") {
+      cardsQueued = true; $("yt-redo-cards").disabled = true;
+      st.textContent = "알겠어요. 유튜브 대본을 다 쓰면 그 대본으로 카드뉴스 원고를 이어서 다시 써요.";
+    }
+    return;
+  }
+  const folder = await ytFolderOf();
+  if (!folder) { st.textContent = "이 글로 만든 대본이 아직 없어요. 먼저 '유튜브 대본 + 카드뉴스 원고 쓰기'를 누르거나, 위 '바탕 블로그 글' 목록에서 대본을 만든 글을 골라 주세요."; return; }
+  redoRunning = kind;
+  btns.forEach(b => { b.disabled = true; b.dataset.busy = "1"; });
+  if (kind === "script") $("yt-redo-cards").disabled = false;
+  try {
+    if (kind === "cards" && !$("yt-edit").hidden && !$("yt-edit-script-box").hidden && $("yt-edit-script").value.trim()) {
+      const save = await fetch("/api/script-save", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ folder, script: $("yt-edit-script").value }) });
+      if (!save.ok) { st.textContent = await save.text(); return; }
+    }
+    st.textContent = kind === "cards" ? "지금 대본으로 카드뉴스 원고·릴스만 다시 쓰는 중… (1~3분)"
+                                      : "블로그 글로 유튜브 대본만 다시 쓰는 중… (3~5분, 카드뉴스 원고는 그대로)";
+    const res = await fetch(kind === "cards" ? "/api/card-rewrite" : "/api/script-rewrite", { method: "POST",
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify({ folder }) });
+    if (!res.ok) { st.textContent = await res.text(); return; }
+    const log = await res.text();
+    if (!/저장했어요/.test(log)) { st.textContent = "다시 쓰지 못했어요: " + (log.trim().split("\n").pop() || ""); return; }
+    ytFolder = folder;
+    showEdit(await (await fetch("/api/script?folder=" + encodeURIComponent(folder))).json(), kind);
+    st.textContent = (kind === "cards" ? "카드뉴스 원고·릴스를" : "유튜브 대본을") + " 다시 썼어요. 읽어 보시고 이상한 곳은 고쳐서 그 칸 아래 '…만 저장'을 누르세요.";
+    if (window.mediaOpen) window.mediaOpen(folder, true);
+  } catch (e) { st.textContent = "멈췄어요: " + (e.message || e); }
+  finally {
+    btns.forEach(b => { delete b.dataset.busy; b.disabled = false; });
+    redoRunning = "";
+    if (kind === "script" && cardsQueued) { cardsQueued = false; redo("cards"); }
+  }
+}
+$("yt-redo-script").addEventListener("click", () => redo("script"));
+$("yt-redo-cards").addEventListener("click", () => redo("cards"));
+// 서버에서 media_build 를 돌리며 진행을 보여 준다. steps: ["images"] 또는 ["cards","video","reels"]
+async function ytRun(steps) {
+  if (!ytFolder) return;
+  const st = $("yt-make-status"), out = $("yt-make-out"), btns = [$("yt-make-go"), $("yt-pics-ok")];
+  btns.forEach(b => b.disabled = true); out.innerHTML = "";
+  const picsOnly = steps.length === 1 && steps[0] === "images";
+  try {
+    st.textContent = picsOnly ? "그림 그리는 중… OpenAI가 장면을 정하고 그려요 (10~30분, 이 창을 닫아도 서버에서 계속해요)"
+                              : "만드는 중… 카드뉴스 → 유튜브 영상 → 릴스 순서예요 (10~20분, 이 창을 닫아도 서버에서 계속해요)";
+    const res = await fetch("/api/media-build", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ folder: ytFolder, steps }) });
+    const reader = res.body.getReader(); const dec = new TextDecoder(); let log = "";
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      log += dec.decode(value, { stream: true });
+      const n = (log.match(/그리는 중:/g) || []).length;
+      st.textContent = /⓪ OpenAI가/.test(log) && !/그리는 중:/.test(log) ? "OpenAI가 원고를 읽고 그림 장면을 정하는 중… (3~10분)"
+        : /영상 합치는|음성 만드는/.test(log.slice(-300)) ? "영상 만드는 중…"
+        : /카드뉴스 만들기/.test(log) && !/유튜브 영상 만들기/.test(log) ? "카드뉴스 만드는 중…"
+        : n ? `그림 그리는 중… (${n}장째)` : st.textContent;
+    }
+    const stop = (log.match(/\[멈춤\][^\n]*/g) || []).pop();
+    // 어느 단계든 [멈춤]이 있으면 완료가 아니다 — 유튜브는 됐는데 릴스가 실패한 경우
+    const ok = !stop && /\[완료\]/.test(log) && (picsOnly ? /그림을 다 그렸어요/.test(log) : /(\w*youtube[\w]*|유튜브)\.mp4 \(/.test(log));
+    st.textContent = ok
+      ? (picsOnly ? "그림을 다 그렸어요. 그림을 보고 고칠 곳은 고친 뒤, '그림 확인했어요'를 누르세요."
+                  : "다 만들었어요. 아래 '카드뉴스 · 유튜브 영상' 칸에 카드뉴스·유튜브 영상·릴스와 올릴 때 쓸 글(소개글)이 있어요.")
+      : stop ? stop.replace("[멈춤] ", "") : "다 만들지 못했어요. 아래 '카드뉴스 · 유튜브 영상 만들기' 칸의 기록을 보세요.";
+    makeButtons(await (await fetch("/api/script?folder=" + encodeURIComponent(ytFolder))).json());
+    if (picsOnly && /완성: /.test(log)) window.picPop(ytFolder);   // 다 그리면 그림 창을 바로 띄운다
+    // 영상·릴스·올릴 글은 아래 칸(mediaOpen) 한 곳에만 보여 준다
+    if (window.mediaOpen) window.mediaOpen(ytFolder, picsOnly || !ok);
+  } catch (e) { st.textContent = "멈췄어요: " + (e.message || e); }
+  btns.forEach(b => b.disabled = false);
+}
+$("yt-make-go").addEventListener("click", async () => {
+  if (!ytFolder) return;
+  const redoAll = $("yt-make-go").textContent.startsWith("그림 처음부터");
+  if (redoAll && !confirm("그린 그림을 모두 지우고 처음부터 다시 그릴까요? (10~30분)")) return;
+  // 버튼을 누른 것 = 사용자가 대본을 읽고 확인한 것. 원고 확인 → 그림만 그린다
+  // 확인이 막히면(원고 모양·금칙어) 그림을 시작하지 않는다
+  const res = await fetch("/api/approve", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ folder: ytFolder }) });
+  if (!res.ok) { $("yt-status").textContent = await res.text(); return; }
+  if (!redoAll) { ytRun(["images"]); return; }
+  // '처음부터 다시 그리기'는 정말 모든 그림을 새로 그린다 — 전에는 같은 이름의 옛 그림이 있으면 건너뛰었다
+  const st = $("yt-make-status"); $("yt-make-go").disabled = true;
+  st.textContent = "모든 그림을 처음부터 다시 그리는 중… (10~30분, 창을 닫아도 계속 그려요)";
+  try {
+    const r = await fetch("/api/media-build", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ folder: ytFolder, redraw: "all", note: "" }) });
+    if (!r.ok) throw new Error(await r.text());
+    const reader = r.body.getReader(), dec = new TextDecoder(); let log = "";
+    for (;;) {
+      const { done, value } = await reader.read(); if (done) break;
+      log += dec.decode(value, { stream: true });
+      const k = (log.match(/완성: /g) || []).length;
+      if (k) st.textContent = `다시 그리는 중… (${k}장 완성)`;
+    }
+    const stop = (log.match(/\[멈춤\][^\n]*/g) || []).pop();
+    st.textContent = stop ? stop.replace("[멈춤] ", "") : "모든 그림을 다시 그렸어요. 그림을 보고 괜찮으면 '그림 확인했어요'를 누르세요.";
+    makeButtons(await (await fetch("/api/script?folder=" + encodeURIComponent(ytFolder))).json());
+    if (!stop) window.picPop(ytFolder);
+  } catch (e) { st.textContent = "멈췄어요: " + (e.message || e); }
+  $("yt-make-go").disabled = false;
+});
+$("yt-pics-see").addEventListener("click", () => { if (ytFolder) window.picPop(ytFolder); });
+$("yt-pics-redo").addEventListener("click", async () => {
+  const b = $("yt-pics-redo"); if (!ytFolder || !b.dataset.names) return;
+  b.disabled = true;
+  try { await redrawMissing(ytFolder, b.dataset.names, $("yt-make-status"),
+          async () => makeButtons(await (await fetch("/api/script?folder=" + encodeURIComponent(ytFolder))).json())); }
+  finally { b.disabled = false; }
+});
+$("yt-pics-ok").addEventListener("click", async () => {
+  if (!ytFolder) return;
+  const res = await fetch("/api/approve-pics", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ folder: ytFolder }) });
+  if (!res.ok) { $("yt-make-status").textContent = await res.text(); return; }
+  ytRun(["cards", "video", "reels"]);
+});
+
+// 블로그 제목으로 썸네일 제목 5개 → 사용자가 하나를 누르면 OpenAI가 그것만 그린다
+// 마음에 안 들면 같은 버튼으로 앞에 나온 것과 다른 5개를 더 받는다. 고른 제목은 블로그·유튜브 썸네일에 같이 쓴다 (2026-10-29)
+var btSeen = [], btFor = "", ytTouched = false;
+// 유튜브 노란 띠 = 블로그 첫 줄 대표 키워드, 주황 띠 = 둘째 줄 주제 키워드
+function ytSync() {
+  $("yt-tag").value = $("bt-t2").value || $("bt-t1").value;
+  if (ytTouched) return;
+  $("yt-l1").value = $("bt-h1").value; $("yt-l2").value = $("bt-h2").value;
+}
+["bt-t1", "bt-t2", "bt-h1", "bt-h2"].forEach(id => $(id).addEventListener("input", ytSync));
+["yt-tag", "yt-l1", "yt-l2"].forEach(id => $(id).addEventListener("input", () => { ytTouched = true; }));
+$("bt-go").addEventListener("click", async () => {
+  const p = srcP(); if (!p) return;
+  const go = $("bt-go"), st = $("bt-status"), out = $("bt-out");
+  if (!(await saveEdits())) { st.textContent = statusEl.textContent; return; }
+  if (btFor !== srcFile()) { btSeen = []; btFor = srcFile(); }   // 다른 글로 바뀌면 처음부터
+  go.disabled = true; out.innerHTML = ""; $("bt-cands").innerHTML = ""; $("bt-edit").hidden = true;
+  st.textContent = (btSeen.length ? "앞의 제목과 다른 " : "") + "OpenAI가 썸네일 제목을 5개 만드는 중… (1~2분)";
+  try {
+    const res = await fetch("/api/blog-thumb-ideas", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: titleOf(srcText()) || p.topic, kw: p.kw, body: bodyOf(srcText()) || "", avoid: btSeen }) });   // 고른 블로그 제목 기준 (방금 쓴 글은 p.topic 이 주제라 제목에서 읽는다, 2026-11-15)
+    if (!res.ok) throw new Error(await res.text());
+    const { ideas } = await res.json();
+    st.textContent = ideas.length ? "OpenAI 안이에요. 제목을 누르면 아래 칸에 들어가요. 고친 뒤 '이 글자로 썸네일 만들기'." : "제목을 못 받았어요. 다시 눌러 주세요.";
+    const fill = x => {
+      [$("bt-t1").value, $("bt-t2").value] = [(x.top || [])[0] || "", (x.top || [])[1] || ""];
+      [$("bt-h1").value, $("bt-h2").value] = [(x.hook || [])[0] || "", (x.hook || [])[1] || ""];
+      ytTouched = false; ytSync();
+      $("bt-edit").hidden = false;
+    };
+    const num = {};
+    ideas.forEach((x, i) => {
+      const b = document.createElement("button"); b.type = "button";
+      const ai = x.ai || "OpenAI"; num[ai] = (num[ai] || 0) + 1;
+      b.innerHTML = `<span class="ai-tag">${esc(ai)}</span>${num[ai]}. [${esc((x.top || []).join(" / "))}]  ${esc((x.hook || []).join(" / "))}`;
+      b.addEventListener("click", () => fill(x));
+      $("bt-cands").append(b);
+    });
+    if (ideas[0]) fill(ideas[0]);   // 1번(가장 강한 제목)이 골라져 있다
+    btSeen = btSeen.concat(ideas.map(x => (x.hook || []).join(" / ")));
+    if (ideas.length) go.textContent = "↻ 다른 제목 받기";
+  } catch (e) { st.textContent = "제목을 못 받았어요: " + (e.message || e); }
+  finally { go.disabled = false; fuUpdate(); }
+});
+$("bt-make").addEventListener("click", () => {
+  const v = id => $(id).value.trim();
+  const p = srcP() || {};
+  const x = { top: [v("bt-t1"), v("bt-t2")].filter(Boolean), hook: [v("bt-h1"), v("bt-h2")].filter(Boolean),
+    yt: [v("yt-tag"), v("yt-l1"), v("yt-l2")],
+    title: p.topic || "", kw: p.kw || "", body: bodyOf(srcText()) || "" };
+  if (!x.top.length || !x.hook.length) { $("bt-status").textContent = "위 키워드와 사진 위 제목을 채워 주세요."; return; }
+  // 한 줄이 10자를 넘으면 글자가 작아져 기준과 달라진다
+  const long = x.hook.concat(x.yt.slice(1)).filter(s => s.replace(/\s/g, "").length > 10);
+  if (long.length && !confirm(`한 줄이 10자를 넘어요: "${long.join('", "')}"\n글자가 작아져 기준과 달라질 수 있어요. 그래도 만들까요?`)) return;
+  makeThumb(x);
+});
+// 썸네일 다시 만들기:
+// 글자 칸이 비어 있으면 이 글의 지금 썸네일 글자(원고.md)를 채우고, 고른 사진으로 바로 다시 그린다
+$("bt-remake").addEventListener("click", async () => {
+  if (!$("bt-t1").value.trim() || !$("bt-h1").value.trim()) {
+    const folder = await ytFolderOf();
+    if (!folder) { $("bt-status").textContent = "이 글로 만든 썸네일 글자가 아직 없어요. '썸네일 제목 추천받기'를 먼저 눌러 주세요."; return; }
+    const d = await (await fetch("/api/thumb?folder=" + encodeURIComponent(folder))).json();
+    [$("bt-t1").value, $("bt-t2").value] = [d.blog_top[0] || "", d.blog_top[1] || ""];
+    [$("bt-h1").value, $("bt-h2").value] = [d.blog_hook[0] || "", d.blog_hook[1] || ""];
+    if (d.current[0]) {
+      [$("yt-tag").value, $("yt-l1").value, $("yt-l2").value] = [d.blog_top[1] || d.current[0], d.current[1], d.current[2]];
+      ytTouched = true;
+    }
+    if (!$("bt-t1").value || !$("bt-h1").value) { $("bt-status").textContent = "저장된 썸네일 글자가 없어요. '썸네일 제목 추천받기'를 먼저 눌러 주세요."; return; }
+  }
+  $("bt-edit").hidden = false;
+  $("bt-make").click();
+});
+// 썸네일 사진 직접 고르기: 자료/이미지 사진을 보여 준다
+let btPhoto = "";
+const photoUrl = p => "/photo-preview/" + p.split("/").map(encodeURIComponent).join("/");
+function btPhotoShow() {
+  $("bt-photo-status").textContent = btPhoto ? "지금: " + btPhoto.split("/").pop() : "지금: 자동";
+  $("bt-photo-auto").hidden = !btPhoto;
+  document.querySelectorAll("#bt-photos button").forEach(b => b.classList.toggle("on", b.dataset.p === btPhoto));
+}
+$("bt-photo-go").addEventListener("click", async () => {
+  const grid = $("bt-photos");
+  if (!grid.hidden) { grid.hidden = true; $("bt-photo-go").textContent = "사진 직접 고르기"; return; }
+  $("bt-photo-status").textContent = "사진 목록을 불러오는 중…";
+  try {
+    const res = await fetch("/api/photos");
+    if (!res.ok) throw new Error(await res.text());
+    const d = await res.json();
+    grid.innerHTML = "";
+    d.photos.forEach(ph => {
+      const b = document.createElement("button"); b.type = "button"; b.dataset.p = ph.path; b.title = ph.path;
+      const img = document.createElement("img"); img.loading = "lazy"; img.src = photoUrl(ph.path); img.alt = ph.path;
+      b.appendChild(img);
+      if (ph.recent) { const t = document.createElement("small"); t.textContent = "최근 씀"; b.appendChild(t); }
+      b.addEventListener("click", () => { btPhoto = ph.path; btPhotoShow(); });
+      grid.appendChild(b);
+    });
+    grid.hidden = false; $("bt-photo-go").textContent = "사진 목록 닫기";
+    btPhotoShow();
+    if (!d.photos.length) $("bt-photo-status").textContent = "고를 수 있는 사진이 없어요.";
+    else if (!btPhoto) $("bt-photo-status").textContent = `사진 ${d.photos.length}장 · 누르면 골라져요`;
+  } catch (e) { $("bt-photo-status").textContent = "사진 목록을 못 불러왔어요: " + (e.message || e); }
+});
+$("bt-photo-auto").addEventListener("click", () => { btPhoto = ""; btPhotoShow(); });
+let thumbCtl = null;
+async function makeThumb(x, which) {
+  x = Object.assign({}, x, { which: which || "both" });
+  const st = $("bt-status"), out = $("bt-out");
+  out.innerHTML = ""; $("bt-make").disabled = true; $("bt-stop").hidden = false;
+  thumbCtl = new AbortController();
+  const t0 = Date.now();
+  const tick = setInterval(() => { st.textContent = `OpenAI가 "${(x.hook || []).join(" ")}" 블로그·유튜브 썸네일 만드는 중 · ${Math.floor((Date.now() - t0) / 1000)}초 지났어요 (1~3분)`; }, 1000);
+  try {
+    const res = await fetch("/api/blog-thumb", { method: "POST", headers: { "Content-Type": "application/json" }, signal: thumbCtl.signal,
+      body: JSON.stringify({ top: x.top, hook: x.hook, yt: x.yt || [], file: srcFile() || "", which: x.which || "both", photo: btPhoto }) });
+    if (!res.ok) throw new Error(await res.text());
+    const d = await res.json();
+    clearInterval(tick);
+    st.textContent = `만들었어요: ${d.file} (사진: ${d.photo})`;
+    const img = document.createElement("img"); img.src = "/thumbs/" + encodeURIComponent(d.file) + "?t=" + Date.now();
+    img.alt = "블로그 썸네일"; img.style.maxWidth = "360px"; img.style.display = "block";
+    // 폴더 열기도 둘 다
+    const openBtn = (label, path) => {
+      const btn = document.createElement("button"); btn.type = "button"; btn.textContent = label;
+      btn.addEventListener("click", () => fetch("/api/open-folder", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ path }) }));
+      return btn;
+    };
+    const b = openBtn("📂 블로그 썸네일 폴더 열기", d.path);
+    const bYt = d.yt_path ? openBtn("📂 유튜브 썸네일 폴더 열기", d.yt_path) : null;
+    // 마음에 안 들면 같은 글자로 다시 그리기. 글자를 바꾸려면 위 칸을 고친 뒤 '이 글자로 썸네일 만들기'
+    // 어느 썸네일을 다시 만드는지 알 수 있게 버튼 두 개. 글자는 위 칸의 지금 글자로
+    const cur = () => ({ top: [$("bt-t1").value.trim(), $("bt-t2").value.trim()].filter(Boolean),
+      hook: [$("bt-h1").value.trim(), $("bt-h2").value.trim()].filter(Boolean),
+      yt: [$("yt-tag").value.trim(), $("yt-l1").value.trim(), $("yt-l2").value.trim()] });
+    const again = document.createElement("button"); again.type = "button"; again.textContent = "↻ 블로그 썸네일 다시 만들기";
+    again.addEventListener("click", () => makeThumb(cur(), "blog"));
+    const againYt = document.createElement("button"); againYt.type = "button"; againYt.textContent = "↻ 유튜브 썸네일 다시 만들기";
+    againYt.addEventListener("click", () => makeThumb(cur(), "yt"));
+    const row = document.createElement("div"); row.className = "actions"; row.append(again, againYt, b);
+    if (bYt) row.append(bYt);
+    out.append(img);
+    if (d.yt) {   // 같이 그린 유튜브 썸네일
+      const y = document.createElement("img"); y.src = "/ytthumbs/" + encodeURIComponent(d.yt) + "?t=" + Date.now();
+      y.alt = "유튜브 썸네일"; y.style.maxWidth = "480px"; y.style.display = "block"; y.style.marginTop = "12px";
+      out.append(y);
+    } else if (srcFile()) {
+      const w = document.createElement("p"); w.className = "hint"; w.textContent = "유튜브 썸네일은 만들지 못했어요. " + (d.yt_error ? d.yt_error + " " : "") + "'다시 만들기'를 눌러 주세요.";
+      out.append(w);
+    }
+    out.append(row);
+  } catch (e) {
+    st.textContent = e.name === "AbortError" ? "멈췄어요. 글자를 고친 뒤 다시 만들기를 누르세요." : "만들지 못했어요: " + (e.message || e);
+  }
+  finally { clearInterval(tick); $("bt-make").disabled = false; $("bt-stop").hidden = true; }
+}
+// 그리기 전에 지금 칸의 글자를 OpenAI에게 물어본다 (30초 안팎). 추천 후보도 같이 보낸다
+$("bt-ask").addEventListener("click", async () => {
+  const p = srcP() || {}, st = $("bt-ask-status"), ans = $("bt-answer");
+  $("bt-ask").disabled = true; st.textContent = "OpenAI가 보는 중… (30초 안팎)"; ans.hidden = true;
+  try {
+    const res = await fetch("/api/thumb-ask", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: p.topic || "", q: $("bt-q").value.trim(), ideas: btSeen,
+        top: [$("bt-t1").value, $("bt-t2").value], hook: [$("bt-h1").value, $("bt-h2").value],
+        yt: [$("yt-tag").value, $("yt-l1").value, $("yt-l2").value] }) });
+    if (!res.ok) throw new Error(await res.text());
+    const d = await res.json();
+    // 비교 1~2개 + 최종 문구 → '최종 문구 넣기'를 누르면 블로그·유튜브 칸에 같이 들어간다
+    ans.innerHTML = "";
+    (d.compare || []).forEach(c => {
+      const pEl = document.createElement("p"); pEl.className = "hint";
+      pEl.textContent = `[${c.name}] ${c.text} — 좋은 점: ${c.good} / 아쉬운 점: ${c.fix}`;
+      ans.append(pEl);
+    });
+    if (d.final && d.final.line1) {
+      const f = d.final, pEl = document.createElement("p");
+      pEl.innerHTML = `<b>최종 문구:</b> ${esc(f.topic || "")} / ${esc(f.line1)} / ${esc(f.line2 || "")}` + (d.why ? ` — ${esc(d.why)}` : "");
+      const use = document.createElement("button"); use.type = "button"; use.textContent = "이 최종 문구 넣기";
+      use.addEventListener("click", () => {
+        if (f.topic) $("bt-t2").value = f.topic;
+        $("bt-h1").value = f.line1; $("bt-h2").value = f.line2 || "";
+        ytTouched = false; ytSync(); st.textContent = "넣었어요. 고칠 게 있으면 고친 뒤 썸네일을 만드세요.";
+      });
+      ans.append(pEl, use);
+    }
+    if (d.answer) { const a2 = document.createElement("p"); a2.className = "hint"; a2.textContent = d.answer; ans.append(a2); }
+    ans.hidden = false; st.textContent = "";
+  } catch (e) { st.textContent = "답을 못 받았어요: " + (e.message || e); }
+  finally { $("bt-ask").disabled = false; }
+});
+// 썸네일 만들기 멈추기: 화면 기다리기를 끊고 서버의 OpenAI도 끈다
+$("bt-stop").addEventListener("click", async () => {
+  if (thumbCtl) thumbCtl.abort();
+  try { await fetch("/api/thumb-stop", { method: "POST" }); } catch {}
+});
+
+// 대본만 보이게: (그림: …)·(화면: …) 같은 괄호 줄과 ### 표시를 뺀다
+const cleanScript = t => (t || "").split("\n").filter(l => !/^\s*\(/.test(l))
+  .map(l => l.replace(/^###\s*/, "")).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+// 유튜브: 콘솔과 같은 프로그램(automation/video_script.py)으로 대본 + 카드 원고 → 날짜 폴더 저장
+const ytW = (() => {
+  const go = $("yt-go"), status = $("yt-status"), draft = $("yt-draft");
+  let busy = false;
+  go.addEventListener("click", async () => {
+    if (busy || !srcText()) return;
+    busy = true; go.disabled = true; draft.textContent = ""; draft.hidden = false; $("yt-edit").hidden = true;
+    status.textContent = "쓰는 중… 대본·카드뉴스·릴스 원고까지 3~5분 걸려요. 이 창을 닫아도 서버에서 계속해요.";
+    let folder = "";
+    try {
+      if (!(await saveEdits())) throw new Error("고친 블로그 글이 저장되지 않아 대본을 쓰지 않았어요. " + statusEl.textContent);   // 사용자가 고친 본문으로 대본을 쓴다
+      const file = srcFile();
+      const res = await fetch("/api/video-script", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(file ? { file } : { text: srcText(), topic: srcP()?.topic || "" }) });
+      if (!res.ok) throw new Error(await res.text());
+      const reader = res.body.getReader(); const dec = new TextDecoder();
+      let log = "", phase = "① 블로그 글을 대본으로 요약하는 중";
+      // 지금 무엇을 하는지와 지난 시간을 1초마다 보여 준다
+      const t0 = Date.now();
+      const tick = setInterval(() => {
+        const sec = Math.floor((Date.now() - t0) / 1000);
+        status.textContent = `${phase} · ${sec >= 60 ? Math.floor(sec / 60) + "분 " : ""}${sec % 60}초 지났어요 — 멈춘 게 아니라 쓰고 있어요 (모두 3~5분)`;
+      }, 1000);
+      try {
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          log += dec.decode(value, { stream: true });
+          const last = log.trim().split("\n").pop() || "";
+          phase = /다시 쓰는/.test(last) ? "② 금칙어를 빼고 다시 쓰는 중" : phase;
+        }
+      } finally { clearInterval(tick); }
+      folder = (log.match(/\[폴더\] (\S+)/) || [])[1] || "";
+      if (folder) {
+        // 대본만 보여 준다
+        const d = await (await fetch("/api/script?folder=" + encodeURIComponent(folder))).json();
+        draft.textContent = "";
+        showEdit(d);   // 새로 쓴 직후에는 대본·카드 칸을 둘 다 보여 준다
+        status.textContent = "다 썼어요. 이상한 곳만 아래에서 바로 고치고 그 칸 아래 '…만 저장'을 누르세요.";
+        ytFolder = folder; $("yt-make").hidden = false; $("yt-make-out").innerHTML = "";
+        $("yt-make-status").textContent = "대본을 읽어 보시고 괜찮으면 누르세요.";
+        if (window.mediaOpen) window.mediaOpen(folder, true);
+      } else {
+        draft.textContent = log;
+        status.textContent = "끝까지 쓰지 못했어요.";
+      }
+      loadFuSrc();
+    } catch (e) {
+      status.textContent = "멈췄어요: " + (e.message || e);
+    } finally {
+      busy = false; go.disabled = !srcText();
+      go.textContent = "유튜브 대본 + 카드뉴스 원고 다시 쓰기";
+    }
+  });
+  return {
+    refresh() {
+      if (!busy) go.disabled = !srcText();
+      // 고치기·다시 쓰기 버튼은 늘 켜 둔다. 누를 때 대본 폴더가 없으면 안내한다
+      ["yt-fix", "yt-fix-cards", "yt-fix-reels", "yt-redo-script", "yt-redo-cards"].forEach(id => { if (!$(id).dataset.busy) $(id).disabled = false; });
+      showMake();
+    },
+    reset() { if (!busy) { ytFolder = ""; $("yt-make-status").textContent = ""; $("yt-make").hidden = true; draft.textContent = ""; draft.hidden = false; $("yt-edit").hidden = true; status.textContent = "";
+                           go.textContent = "유튜브 대본 + 카드뉴스 원고 쓰기"; } },
+  };
+})();
+
+let fuTopic = null;   // 어느 블로그 글을 바탕으로 했는지. 글이 바뀌면 영상 기획도 비운다.
+// 바탕 글: 목록에서 고른 저장된 블로그 글(fuSrc) 또는 방금 위에서 쓴 글(lastText·blogP)
+let fuSrc = null, lastSavedFile = "";
+const srcText = () => fuSrc ? fuSrc.text : lastText;
+const srcP = () => fuSrc ? fuSrc.p : blogP;
+const srcFile = () => fuSrc ? fuSrc.file : lastSavedFile;
+async function loadFuSrc() {
+  const sel = $("fu-src"), keep = sel.value;
+  try {
+    const { drafts } = await (await fetch("/api/drafts")).json();
+    const ko = { reels: "릴스", yt: "유튜브" };
+    sel.innerHTML = `<option value="">방금 위에서 쓴 글</option>` + drafts.map(d =>
+      `<option value="${esc(d.file)}">${esc(d.date)} · ${esc(d.title || d.file)}${d.done.length ? " (" + d.done.map(c => ko[c]).join("·") + " 만듦)" : ""}</option>`).join("");
+    // 지금 고른 글은 대본을 만들어 목록에서 빠져도 선택된 채로 둔다 (다시 쓰기·그림 만들기를 이어서 하므로)
+    if (keep && ![...sel.options].some(o => o.value === keep)) sel.add(new Option(fuSrc?.p?.topic ? `${keep.slice(0, 10)} · ${fuSrc.p.topic} (유튜브 만듦)` : keep, keep));
+    sel.value = keep;
+    // 새로고침하면 쓰던 칸은 비우되(clearRestored), 가장 최근 블로그 글은 골라 둔다: 안 고르면 대본·그림 버튼이 다 숨는다
+    //
+    if (!fuAutoPicked && !keep && !lastText && drafts.length) {
+      fuAutoPicked = true;
+      sel.value = drafts[0].file;
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  } catch {}
+}
+// 새로고침하면 칸을 비운다: 브라우저가 지난번에 쓴 글·고른 값을 되살려 놓는 것을 막음
+let fuAutoPicked = false;
+function clearRestored() {
+  document.querySelectorAll("input[type=text], input:not([type]), textarea").forEach(e => { e.value = e.defaultValue; });
+  document.querySelectorAll("input[type=radio], input[type=checkbox]").forEach(e => { e.checked = e.defaultChecked; });
+  $("fu-src").value = "";
+}
+clearRestored();
+document.addEventListener("DOMContentLoaded", clearRestored);
+window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
+$("fu-src").addEventListener("change", async e => {
+  const f = e.target.value;
+  if (!f) { fuSrc = null; fuUpdate(); return; }
+  try {
+    const d = await (await fetch("/api/draft?f=" + encodeURIComponent(f))).json();
+    fuSrc = { file: f, text: `[제목]\n${d.title}\n\n=== 본문 시작 ===\n${d.body}\n=== 본문 끝 ===`,
+              p: { topic: d.title, kw: d.kw || d.title, who: d.who || "이 키워드를 검색한 사람", st: "B" } };
+  } catch { fuSrc = null; }
+  fuUpdate();
+});
+loadFuSrc();
+function fuUpdate() {
+  const ready = !!(srcText() && bodyOf(srcText()));
+  $("fu-body").setAttribute("aria-disabled", ready ? "false" : "true");
+  const p = srcP();
+  const fb = $("from-blog");
+  if (ready && p) {
+    fb.hidden = false;
+    fb.textContent = `바탕 글: "${p.topic}" (키워드 ${p.kw} · ${STAGE[p.st]} · ${p.who}) — 이 글의 질문·강점·증거를 물려받아요.`;
+    // 목록에서 고른 글은 제목·본문을 그 자리에 보여 준다. 방금 쓴 글은 위 3단계에 이미 보인다
+    if (fuSrc) {
+      const box = document.createElement("details"); box.open = true;
+      const sm = document.createElement("summary"); sm.textContent = "고른 글 보기 (제목·본문 — 읽기만)"; box.append(sm);
+      for (const [label, text, rows] of [["제목", p.topic, 1], ["본문", bodyOf(srcText()), 14]]) {
+        const w = document.createElement("div"); w.className = "field";
+        const l = document.createElement("label"); l.textContent = label;
+        const ta = document.createElement("textarea"); ta.className = "text-in"; ta.rows = rows; ta.value = text; ta.readOnly = true;
+        w.append(l, ta); box.append(w);
+      }
+      fb.append(box);
+    }
+    // 제목이 같은 글이 여러 편이라(11-02_14와 11-03_2) 제목이 아니라 파일로 구분한다. 안 그러면 다른 폴더에 저장·다시 쓰기가 된다
+    const key = fuSrc ? "f:" + fuSrc.file : "t:" + p.topic;
+    if (fuTopic !== key) { ytW.reset(); fuTopic = key; }
+  } else {
+    fb.hidden = true;
+  }
+  $("fu-hint").textContent = ready
+    ? "고른 블로그 글로 블로그 썸네일, 유튜브 대본, 카드뉴스, 릴스를 만들어요."
+    : "위에서 블로그 글을 쓰거나, 사용자 글을 넣거나, 목록에서 바탕 글을 고르세요.";
+  ytW.refresh();
+  $("bt-go").disabled = !ready;
+  if (btFor !== srcFile()) $("bt-go").textContent = "썸네일 제목 추천받기 — OpenAI 5개 (블로그·유튜브 같이 씀)";
+}
+
+
+(async () => {
+  try {
+    const st = await (await fetch("/api/status")).json();
+    if (!st.ai) statusEl.textContent = "OpenAI API 열쇠가 없어 글쓰기가 안 돼요. 자료/openai_설정.txt 에 OPENAI_API_KEY=열쇠 를 적어 주세요.";
+  } catch {}
+  if (picked) goBtn.disabled = false;
+  fuUpdate();
+})();
+
+
+// ── 카드뉴스 · 유튜브 영상 · 블로그 그림 (server /api/media, /api/media-build — 콘솔 automation/media_build.py 와 같은 프로그램) ──
+(() => {
+  const sel = document.getElementById("media-folder");
+  const log = document.getElementById("media-log");
+  const out = document.getElementById("media-out");
+  const status = document.getElementById("media-status");
+  // 확인 전에 막는 건 '만들기' 버튼만: 대본 저장·확인했어요까지 막히면 사용자가 대본을 고칠 수 없다
+  const buttons = [...document.querySelectorAll("#media-all, #pics-ok, #media [data-step]")];
+  // 버튼 잠금: 원고 확인 전엔 모두 잠금, 그림 확인 전엔 영상·카드뉴스·릴스 잠금
+  function syncBtns() {
+    const f = folders.find(x => x.folder === sel.value) || {};
+    const hasPics = (f.pics || []).some(n => /^유튜브_/.test(n));
+    document.getElementById("media-all").disabled = !f.approved;
+    document.getElementById("pics-ok").disabled = !f.approved || !hasPics;
+    document.getElementById("pics-ok").textContent = f.pics_ok ? "② 영상·카드뉴스·릴스 다시 만들기" : "② 그림 확인했어요 → 영상·카드뉴스·릴스 만들기";
+    buttons.filter(b => b.dataset.step).forEach(b => b.disabled = !f.pics_ok);
+  }
+  let folders = [];
+  const url = (f, name) => "/media/" + encodeURIComponent(f) + "/" + name.split("/").map(encodeURIComponent).join("/");
+  const t = () => "?t=" + Date.now();   // 다시 만든 그림이 바로 보이게
+
+  // 폴더·파일을 윈도우 탐색기로 연다
+  async function openPath(path) {
+    try {
+      const d = await (await fetch("/api/open-folder", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ path }) })).json();
+      status.textContent = d.error || ("열었어요: " + d.path);
+    } catch { status.textContent = "폴더를 열지 못했어요."; }
+  }
+  function openButtons(f) {
+    const row = document.getElementById("media-open"); row.innerHTML = "";
+    if (!f) return;
+    const base = "content/카드뉴스/" + f.folder;
+    const items = [["📂 날짜 폴더 열기", base], ["📂 그림 폴더 열기", base + "/images"],
+                   ["📄 유튜브 대본 열기", f.yt], ["📄 블로그 글 열기", f.blog], ["📂 카드뉴스 전체 폴더", "content/카드뉴스"]];
+    for (const [label, path] of items) {
+      if (!path) continue;
+      const b = document.createElement("button"); b.type = "button"; b.textContent = label;
+      b.addEventListener("click", () => openPath(path));
+      row.append(b);
+    }
+  }
+  function show() {
+    const f = folders.find(x => x.folder === sel.value);
+    openButtons(f);
+    out.innerHTML = "";
+    if (!f) return;
+    // 날짜 폴더를 고르면 그날 블로그 글(제목·본문)부터 보여 준다 — 만든 걸 다시 쓸 수 있게
+    if (f.blog) {
+      const bg = document.createElement("details"); bg.className = "media-group"; bg.open = true;
+      const sm = document.createElement("summary"); sm.innerHTML = "<h4 style='display:inline'>블로그 글 (이 영상·카드뉴스의 바탕 글)</h4>"; bg.append(sm);
+      out.append(bg);
+      fetch("/api/draft?f=" + encodeURIComponent(f.blog.split("/").pop())).then(r => r.ok ? r.json() : null).then(d => {
+        if (!d) { bg.append("블로그 글 파일을 찾지 못했어요."); return; }
+        const field = (label, text, rows) => {
+          const w = document.createElement("div"); w.className = "field";
+          const l = document.createElement("label"); l.textContent = label;
+          const ta = document.createElement("textarea"); ta.className = "text-in"; ta.rows = rows; ta.value = text; ta.readOnly = true;
+          const b = document.createElement("button"); b.type = "button"; b.textContent = "복사";
+          b.addEventListener("click", async () => { try { await navigator.clipboard.writeText(ta.value); } catch { ta.select(); document.execCommand("copy"); }
+            b.textContent = "복사했어요"; setTimeout(() => b.textContent = "복사", 1500); });
+          const row = document.createElement("div"); row.className = "actions"; row.append(b);
+          w.append(l, ta, row); bg.append(w);
+        };
+        field("제목", d.title || "", 1);
+        field("본문", d.body || "", 14);
+      }).catch(() => bg.append("블로그 글을 불러오지 못했어요."));
+    }
+    const has = n => f.files.includes(n);
+    const group = (title, names, wide) => {
+      if (!names.length) return;
+      const g = document.createElement("div"); g.className = "media-group";
+      const h = document.createElement("h4"); h.textContent = title; g.append(h);
+      const grid = document.createElement("div"); grid.className = "media-grid" + (wide ? " wide" : "");
+      for (const n of names) {
+        const a = document.createElement("a"); a.href = url(f.folder, n) + t(); a.target = "_blank"; a.title = n;
+        const img = document.createElement("img"); img.src = url(f.folder, n) + t(); img.alt = n; img.loading = "lazy";
+        a.append(img); grid.append(a);
+      }
+      g.append(grid); out.append(g);
+    };
+    // 카드뉴스 그림은 '그린 그림 보기 · 고치기' 창(릴스 화면)에서 본다 — 여기 따로 모아 보이지 않는다 (2026-12-02)
+    // 카드에 넣을 실제 사진 — OpenAI가 고른 것, 그림 확인 전에 같이 본다
+    if ((f.photos || []).length) group(`카드에 넣을 실제 사진 ${f.photos.length}장 (${f.photos.map(n => n.match(/카드(\d+)/)[1] + "번").join(", ")} 카드 — 그림 확인 전에 같이 봐 주세요)`, f.photos);
+    if (f.pics.length) {   // 사진 다시 고르기 · 사진 없이 진행
+      const row = document.createElement("div"); row.className = "actions";
+      const note = document.createElement("span"); note.className = "status";
+      note.textContent = f.no_photo ? "카드: 사진 없이 그림으로 만들어요." : (f.photos || []).length < 2 ? `카드에 넣을 실제 사진이 ${(f.photos || []).length}장이에요(기준 2~3장).` : "";
+      const mkBtn = (label, action, busyText) => {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = label;
+        b.addEventListener("click", async () => {
+          b.disabled = true; note.textContent = busyText;
+          try {
+            const res = await fetch("/api/photos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ folder: f.folder, action }) });
+            if (!res.ok) { note.textContent = await res.text(); return; }
+            const d = await res.json();
+            note.textContent = action === "none" ? "사진 없이 진행해요." : `사진 ${d.count}장을 골랐어요.`;
+            load(f.folder);
+          } catch { note.textContent = "서버에 연결이 안 돼요."; } finally { b.disabled = false; }
+        });
+        return b;
+      };
+      row.append(mkBtn("📷 사진 다시 고르기", "redo", "OpenAI가 카드뉴스용 사진을 보고 고르는 중… (1~3분)"),
+                 mkBtn("사진 없이 진행", "none", "저장하는 중…"), note);
+      out.append(row);
+    }
+    if (f.pics.length) {   // OpenAI가 그린 그림을 창으로 크게 보고 고치기
+      const b = document.createElement("button"); b.type = "button"; b.className = "primary";
+      b.textContent = `🖼 OpenAI가 그린 그림 ${f.pics.length}장 보기 · 고치기`;
+      b.addEventListener("click", () => window.picPop(f.folder));
+      // 그림 보기 바로 옆에 만들기 버튼
+      const mk = document.createElement("button"); mk.type = "button"; mk.className = "primary";
+      mk.textContent = f.pics_ok ? "카드뉴스 · 유튜브 · 릴스 다시 만들기" : "그림 확인했어요 → 카드뉴스 · 유튜브 · 릴스 만들기";
+      mk.disabled = !f.approved;
+      if (!f.approved) mk.title = "먼저 위 '같은 주제로 이어 만들기'에서 원고를 확인해 주세요.";
+      mk.addEventListener("click", async () => {
+        const res = await fetch("/api/approve-pics", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ folder: f.folder }) });
+        if (!res.ok) { status.textContent = await res.text(); return; }
+        build(["cards", "video", "reels"]);
+      });
+      const row = document.createElement("div"); row.className = "actions"; row.append(b, mk); out.append(row);
+      if ((f.redo_pics || []).length) {
+        const rd = document.createElement("button"); rd.type = "button"; rd.className = "primary";
+        rd.textContent = `⚠ OpenAI가 못 그린 그림 ${f.redo_pics.length}장 다시 그리기`;
+        rd.title = f.redo_pics.join(", ");
+        rd.addEventListener("click", async () => { rd.disabled = true; mk.disabled = true;
+          try { await redrawMissing(f.folder, f.redo_pics.join(","), status, () => load(f.folder)); } finally { rd.disabled = false; } });
+        row.prepend(rd);
+      }
+    }
+    group("블로그 그림 (사진 자리 순서대로)", f.files.filter(n => /^블로그_\d+\.png$/.test(n)).sort((a, b) => a.localeCompare(b, "ko", {numeric: true})), true);
+    if (f.pics.includes("썸네일.png")) group("유튜브 썸네일", ["images/썸네일.png"], true);
+    if (has("블로그_썸네일.png")) group("블로그 대표 사진 (썸네일)", ["블로그_썸네일.png"], true);
+    const ytMp4 = f.files.find(n => /^\w*youtube.*\.mp4$/.test(n)) || "유튜브.mp4";
+    const reelsMp4 = f.files.find(n => /^\w*reels.*\.mp4$/.test(n)) || "릴스.mp4";
+    if (has(ytMp4)) {
+      const g = document.createElement("div"); g.className = "media-group";
+      const h = document.createElement("h4"); h.textContent = "유튜브 영상 (가로)"; g.append(h);
+      const v = document.createElement("video"); v.controls = true; v.preload = "metadata"; v.src = url(f.folder, ytMp4) + t();
+      // 올리러 갈 때: 누르면 탐색기에서 영상 파일이 골라진 채로 저장 폴더가 열린다
+      const ob = document.createElement("button"); ob.type = "button"; ob.className = "primary";
+      ob.textContent = `📂 영상 저장 폴더 열기 (${ytMp4})`;
+      ob.addEventListener("click", () => openPath(`content/카드뉴스/${f.folder}/${ytMp4}`));
+      const row = document.createElement("div"); row.className = "actions"; row.append(ob);
+      g.append(v, row); out.append(g);
+    }
+    if (has(reelsMp4)) {
+      const g = document.createElement("div"); g.className = "media-group";
+      const h = document.createElement("h4"); h.textContent = "릴스 (세로)"; g.append(h);
+      const v = document.createElement("video"); v.controls = true; v.preload = "metadata"; v.style.maxWidth = "360px";
+      v.src = url(f.folder, reelsMp4) + t(); g.append(v); out.append(g);
+    }
+    // 올릴 때 쓸 글(유튜브 소개글·태그, 카드뉴스·릴스 소개글)은 대본이 있으면 바로 보여 준다 — 영상 전에도.
+    // 영상이 다 만들어지면 그 아래에 그대로 남는다
+    if (f.has_script) { const box = document.createElement("div"); out.append(box); window.uploadBox(f.folder, box); }
+    if (!out.children.length) out.textContent = "아직 만든 것이 없어요. '유튜브 그림 + 영상 + 카드뉴스 + 릴스 만들기'를 누르세요.";
+  }
+
+  async function load(keep) {
+    try {
+      folders = (await (await fetch("/api/media")).json()).folders || [];
+    } catch { folders = []; }
+    const cur = keep || sel.value;
+    sel.innerHTML = "";
+    for (const f of folders) {
+      const o = document.createElement("option"); o.value = f.folder;
+      o.textContent = f.folder + " — " + f.title + (f.has_script ? "" : " (원고 없음)");
+      sel.append(o);
+    }
+    if (cur && folders.some(f => f.folder === cur)) sel.value = cur;
+    show();
+    syncBtns();
+    if (typeof loadThumb === "function") loadThumb();
+    if (typeof loadApprove === "function") loadApprove();
+  }
+
+  async function build(steps) {
+    const folder = sel.value;
+    if (!folder) return;
+    buttons.forEach(b => b.disabled = true);
+    out.querySelectorAll("button.primary").forEach(b => b.disabled = true);   // 만드는 동안 두 번 누르지 않게
+    log.hidden = false; log.textContent = "";
+    status.textContent = "만드는 중… 그림·영상은 몇 분~20분 걸려요. 이 창을 닫아도 서버에서 계속해요.";
+    try {
+      const res = await fetch("/api/media-build", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ folder, steps }) });
+      if (!res.ok) { log.textContent = await res.text(); throw new Error(); }
+      const reader = res.body.getReader(); const dec = new TextDecoder();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        log.textContent += dec.decode(value, { stream: true });
+        log.scrollTop = log.scrollHeight;
+      }
+      const stop = (log.textContent.match(/\[멈춤\][^\n]*/g) || []).pop();   // 실패하면 '다 만들었어요' 대신 멈춘 이유 (2026-11-13)
+      status.textContent = stop && !/그림 확인 전/.test(stop) ? stop.replace("[멈춤] ", "")
+        : /그림을 다 그렸어요|그림 확인 전/.test(log.textContent)
+        ? "그림을 다 그렸어요. 아래 '🖼 그림 보기 · 고치기'로 확인하고, 괜찮으면 ② 그림 확인했어요를 누르세요."
+        : /\[완료\]/.test(log.textContent) ? "다 만들었어요. 아래 '📂 영상 저장 폴더 열기'를 누르면 올릴 파일이 있는 폴더가 열려요."
+        : "다 만들지 못했어요. 아래 기록을 보세요.";   // [완료]가 없으면 완료가 아니다
+    } catch { status.textContent = "만들다가 멈췄어요. 아래 기록을 보세요."; }
+    await load(folder);
+  }
+
+  const tb = document.getElementById("thumb-box");
+  const tf = ["thumb-tag", "thumb-l1", "thumb-l2"].map(id => document.getElementById(id));
+  const tStatus = document.getElementById("thumb-status");
+  async function loadThumb() {
+    tb.hidden = true;
+    const f = folders.find(x => x.folder === sel.value);
+    if (!f || !f.has_script) return;
+    try {
+      const d = await (await fetch("/api/thumb?folder=" + encodeURIComponent(f.folder))).json();
+      d.current.forEach((v, i) => tf[i].value = v);
+      const box = document.getElementById("thumb-cands"); box.innerHTML = "";
+      for (const c of d.candidates) {
+        const b = document.createElement("button"); b.type = "button";
+        b.textContent = c[0] + " | " + c[1] + " " + c[2];
+        b.addEventListener("click", () => c.forEach((v, i) => tf[i].value = v));
+        box.append(b);
+      }
+      tb.hidden = true;   // 썸네일 글자는 위 '이어 만들기'의 썸네일 칸 한 곳에서
+    } catch {}
+  }
+  document.getElementById("thumb-go").addEventListener("click", async () => {
+    const [tag, line1, line2] = tf.map(x => x.value.trim());
+    const res = await fetch("/api/thumb", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ folder: sel.value, tag, line1, line2 }) });
+    if (!res.ok) { tStatus.textContent = await res.text(); return; }
+    tStatus.textContent = "글자를 저장했어요. OpenAI가 다시 그려요 (1~3분).";
+    build(["thumb"]);
+  });
+  sel.addEventListener("change", loadThumb);
+  const ab = document.getElementById("approve-box"), aStatus = document.getElementById("approve-status");
+  async function loadApprove() {
+    ab.hidden = true;
+    const f = folders.find(x => x.folder === sel.value);
+    if (!f || !f.has_script) return;
+    try {
+      const d = await (await fetch("/api/script?folder=" + encodeURIComponent(f.folder))).json();
+      document.getElementById("approve-script").value = d.script_raw || "";
+      document.getElementById("approve-reels").value = d.reels_raw || "";
+      document.getElementById("approve-cards").value = d.cards_raw || "";
+      aStatus.textContent = d.approved ? `확인함 (${d.approved}). 아래에서 만들 수 있어요.` : "아직 확인 전이에요.";
+      syncBtns();
+      // 원고 확인 칸은 위 '같은 주제로 이어 만들기'에서 한 번만 보여 준다. 확인 전 폴더만 여기서
+      ab.hidden = true;
+    } catch {}
+  }
+  // 세 칸을 따로따로 저장한다. 보낸 칸만 파일에 쓴다
+  // parts 를 안 주면 세 칸 모두 (확인했어요를 눌러도 먼저 저장)
+  async function saveScript(parts, st) {
+    parts = parts || ["script", "reels", "cards"]; st = st || aStatus;
+    const body = { folder: sel.value };
+    parts.forEach(k => body[k] = document.getElementById("approve-" + k).value);
+    const res = await fetch("/api/script-save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!res.ok) { st.textContent = await res.text(); return false; }
+    const d = await res.json();
+    if (parts.includes("reels") || parts.includes("cards")) {   // 카드 제목 = 릴스 문장: 맞춰진 짝 칸을 다시 보여 준다
+      const s = await (await fetch("/api/script?folder=" + encodeURIComponent(sel.value))).json();
+      document.getElementById("approve-reels").value = s.reels_raw || "";
+      document.getElementById("approve-cards").value = s.cards_raw || "";
+    }
+    if (d.banned && d.banned.length) { st.textContent = "저장했지만 금칙어가 있어요: " + d.banned.join(", ") + " — 고친 뒤 다시 저장하세요."; return false; }
+    return true;
+  }
+  const AP_NAME = { script: "유튜브 대본", reels: "릴스 = 카드뉴스 글", cards: "카드뉴스 원고" };
+  document.querySelectorAll(".ap-part-save").forEach(b => b.addEventListener("click", async () => {
+    const k = b.dataset.part, st = document.querySelector(`[data-ap-status="${k}"]`);
+    if (await saveScript([k], st)) st.textContent = AP_NAME[k] + "을(를) 저장했어요." + (k === "reels" ? " 카드뉴스 원고 제목도 같게 바꿨어요." : k === "cards" ? " 릴스 문장도 같게 바꿨어요." : "");
+  }));
+  document.getElementById("script-save").addEventListener("click", async () => {
+    if (await saveScript()) aStatus.textContent = "세 칸 모두 저장했어요.";
+  });
+  document.getElementById("approve-go").addEventListener("click", async () => {
+    if (!(await saveScript())) return;
+    const res = await fetch("/api/approve", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ folder: sel.value }) });
+    if (!res.ok) { aStatus.textContent = await res.text(); return; }
+    // 원고를 확인하면 그림만 바로 그린다. 영상·카드뉴스·릴스는 그림을 확인한 뒤
+    aStatus.textContent = "확인했어요. 그림부터 그려요. 다 그리면 그림을 보고 ② 그림 확인했어요를 눌러 주세요.";
+    await load(sel.value);
+    build(["images"]);
+  });
+  document.getElementById("pics-ok").addEventListener("click", async () => {
+    const res = await fetch("/api/approve-pics", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ folder: sel.value }) });
+    if (!res.ok) { status.textContent = await res.text(); return; }
+    await load(sel.value);
+    build(["cards", "video", "reels"]);
+  });
+  sel.addEventListener("change", loadApprove);
+
+  window.mediaOpen = async (f, quiet) => {   // 유튜브 대본을 저장하면 이 칸의 새 폴더를 골라 둔다
+    const fold = document.getElementById("media-fold");
+    if (!quiet) { fold.open = true; fold.scrollIntoView({ behavior: "smooth" }); }
+    await load(f);
+  };
+  document.getElementById("media-all").addEventListener("click", () => build(["images"]));
+  buttons.filter(b => b.dataset.step).forEach(b => b.addEventListener("click", () => build([b.dataset.step])));
+  sel.addEventListener("change", show);
+  document.getElementById("media-fold").addEventListener("toggle", e => { if (e.target.open) load(); });
+  load();
+})();
+
+// 그림 창: 다 그리면 바로 뜨고, 고칠 점을 써서 다시 그리게 한다
+window.picPop = (() => {
+  const dlg = document.getElementById("pic-pop"), grid = document.getElementById("pic-grid"), big = document.getElementById("pic-big");
+  const st = document.getElementById("pic-status"), note = document.getElementById("pic-note");
+  let folder = "", busy = false;
+  const url = n => `/media/${encodeURIComponent(folder)}/images/${encodeURIComponent(n)}?t=${Date.now()}`;
+  const label = n => n === "썸네일.png" ? "유튜브 썸네일" : n.replace(/^유튜브_(\d+)_(\d+)\.png$/, "$1번 챕터 · $2").replace(/^릴스_(\d+)\.png$/, "릴스 화면 $1").replace(/\.png$/, "");
+  async function open(f) {
+    folder = f || folder; if (!folder) return;
+    const list = (await (await fetch("/api/media")).json()).folders || [];
+    const info = list.find(x => x.folder === folder);
+    const pics = ((info && info.pics) || []).slice().sort((a, b) => a.localeCompare(b, "ko", { numeric: true }));
+    const reels = (info && info.reels_pics) || [];   // 릴스 화면도 같이 보고 골라 다시 그리게 (2026-12-02)
+    document.getElementById("pic-pop-title").textContent = `OpenAI가 그린 그림 — ${folder} (${pics.length}장${reels.length ? ` · 릴스 화면 ${reels.length}장` : ""})`;
+    grid.innerHTML = ""; big.hidden = true;
+    if (!pics.length && !reels.length) { st.textContent = "아직 그린 그림이 없어요."; }
+    const head = t => { const h = document.createElement("h4"); h.textContent = t; grid.append(h); };
+    if (pics.length && reels.length) head("유튜브 그림");
+    for (const n of [...pics, ...reels]) {
+      if (n === reels[0]) head("릴스 화면 — 고르면 이 화면에 들어간 그림을 다시 그려요 (유튜브 영상의 같은 그림도 바뀌어요)");
+      const fig = document.createElement("figure"); fig.dataset.name = n;
+      const img = document.createElement("img"); img.src = url(n); img.alt = label(n); img.loading = "lazy";
+      const cap = document.createElement("figcaption"); const t = document.createElement("span"); t.textContent = label(n);
+      const z = document.createElement("a"); z.href = "#"; z.textContent = "크게";
+      z.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); big.src = url(n); big.alt = label(n); big.hidden = false; big.scrollIntoView({ block: "nearest" }); });
+      cap.append(t, z); fig.append(img, cap);
+      fig.addEventListener("click", () => fig.classList.toggle("on"));
+      grid.append(fig);
+    }
+    if (!dlg.open) dlg.showModal();
+  }
+  async function redo(all) {
+    if (busy) return;
+    const names = [...grid.querySelectorAll("figure.on")].map(f => f.dataset.name);
+    const text = note.value.trim();
+    if (!all && !names.length) { st.textContent = "다시 그릴 그림을 먼저 눌러 골라 주세요."; return; }
+    if (all && !text) { st.textContent = "바꿀 그림체를 '고칠 점' 칸에 써 주세요."; return; }
+    busy = true; document.querySelectorAll("#pic-pop button:not(#pic-close)").forEach(b => b.disabled = true);
+    st.textContent = all ? "모든 그림을 새 그림체로 다시 그리는 중… (오래 걸려요, 창을 닫아도 계속 그려요)"
+                         : `${names.length}장 다시 그리는 중… (한 장에 1~3분)`;
+    try {
+      const res = await fetch("/api/media-build", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ folder, redraw: all ? "all" : names.join(","), note: text, style: all }) });
+      const reader = res.body.getReader(), dec = new TextDecoder(); let log = "";
+      for (;;) {
+        const { done, value } = await reader.read(); if (done) break;
+        log += dec.decode(value, { stream: true });
+        const k = (log.match(/완성: /g) || []).length;
+        st.textContent = /영상 합치는|음성 만드는/.test(log.slice(-300)) ? "다시 그리는 중…"
+          : k ? `다시 그리는 중… (${k}장 완성)` : st.textContent;
+      }
+      const fail = (log.match(/실패: (\S+)/g) || []).length;
+      const stop = (log.match(/\[멈춤\][^\n]*/g) || []).pop();
+      st.textContent = stop ? stop.replace("[멈춤] ", "") : fail ? `다시 그렸지만 ${fail}장은 실패했어요. 그 그림을 골라 다시 눌러 주세요.` : "다시 그렸어요. 그림을 다 보고 괜찮으면 '그림 확인했어요'를 누르세요. 그때 영상·카드뉴스·릴스를 만들어요.";
+      await open(folder);
+      if (window.mediaOpen) window.mediaOpen(folder, true);
+    } catch (e) { st.textContent = "멈췄어요: " + (e.message || e); }
+    finally { busy = false; document.querySelectorAll("#pic-pop button").forEach(b => b.disabled = false); }
+  }
+  document.getElementById("pic-redo-sel").addEventListener("click", () => redo(false));
+  document.getElementById("pic-redo-all").addEventListener("click", () => redo(true));
+  document.getElementById("pic-close").addEventListener("click", () => dlg.close());
+  document.getElementById("pic-x").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });   // 창 바깥 어두운 곳을 눌러도 닫힘
+  return open;
+})();
+
+// 올릴 때 쓸 글: 유튜브 제목·설명·태그, 인스타 캡션, 올릴 파일
+window.uploadBox = async (folder, box, head) => {
+  box.className = "media-group"; box.innerHTML = "<h4></h4><p class='hint'>불러오는 중…</p>";
+  box.querySelector("h4").textContent = head || "올릴 때 쓸 글 (복사해서 붙이기)";
+  let u;
+  try { u = (await (await fetch("/api/script?folder=" + encodeURIComponent(folder))).json()).upload; } catch {}
+  box.querySelector(".hint").remove();
+  if (!u) { box.append("올릴 글을 불러오지 못했어요. 웹 서버를 다시 켜야 할 수 있어요."); return; }
+  const item = (label, text, rows) => {
+    const wrap = document.createElement("div"); wrap.className = "field";
+    const l = document.createElement("label"); l.textContent = label;
+    const ta = document.createElement("textarea"); ta.className = "text-in"; ta.rows = rows || 2; ta.value = text; ta.readOnly = true;
+    const b = document.createElement("button"); b.type = "button"; b.textContent = "복사";
+    b.addEventListener("click", async () => { try { await navigator.clipboard.writeText(ta.value); } catch { ta.select(); document.execCommand("copy"); }
+      b.textContent = "복사했어요"; setTimeout(() => b.textContent = "복사", 1500); });
+    const row = document.createElement("div"); row.className = "actions"; row.append(b);
+    wrap.append(l, ta, row); box.append(wrap);
+  };
+  const h = t => { const e = document.createElement("h4"); e.textContent = t; box.append(e); };
+  // 네이버 블로그: 내용은 그대로, 폰에서 보기 좋은 모양으로만
+  if (u.blog_body) {
+    h("▶ 네이버 블로그 (폰 화면 모양)");
+    const post = mobilePost(u.blog_body);
+    const phone = document.createElement("div"); phone.className = "phone-view";
+    if (u.blog_title) { const tt = document.createElement("div"); tt.className = "phone-title"; tt.textContent = u.blog_title; phone.append(tt); }
+    const bd = document.createElement("div"); bd.innerHTML = post.html; phone.append(bd);
+    box.append(phone);
+    const row = document.createElement("div"); row.className = "actions";
+    const st = document.createElement("span"); st.className = "hint";
+    const bt = document.createElement("button"); bt.type = "button"; bt.textContent = "제목 복사";
+    bt.addEventListener("click", async () => { st.textContent = await copyText(u.blog_title || "") ? "제목을 복사했어요." : "복사가 안 됐어요."; });
+    const bb = document.createElement("button"); bb.type = "button"; bb.className = "primary"; bb.textContent = "본문 복사 (이 모양 그대로 네이버에 붙여 넣기)";
+    bb.addEventListener("click", async () => { st.textContent = await copyRich(post) ? "본문을 복사했어요. 네이버 블로그 글쓰기에 붙여 넣으세요. 노란 줄 자리에 사진을 넣고 그 줄은 지우면 돼요." : "복사가 안 됐어요."; });
+    row.append(bt, bb, st); box.append(row);
+  }
+  h("▶ 유튜브");
+  (u.yt_titles || []).forEach((x, i) => item(`제목 ${i + 1}안` + (i === 0 ? " (추천)" : ""), x, 1));
+  if (/\[블로그 글 주소/.test(u.yt_desc || "")) {
+    const p = document.createElement("p"); p.className = "hint";
+    p.textContent = "설명의 '[블로그 글 주소 — 올린 뒤 넣기]' 줄은 블로그 글 주소로 바꾸거나 지우고 올리세요.";
+    box.append(p);
+  }
+  item("유튜브 소개글 (설명)", u.yt_desc || "", 6);
+  item("태그", u.yt_tags || "", 2);
+  const files = u.files || [];
+  item("올릴 파일", [files.find(n => /^\w*youtube.*\.mp4$/.test(n)), files.find(n => /^\w*youtube.*\.srt$/.test(n)) && (files.find(n => /^\w*youtube.*\.srt$/.test(n)) + " (자막, 선택)"),
+    u.yt_thumb ? u.yt_thumb.split("/").pop() + " (썸네일 — content/유튜브썸네일 폴더)" : "썸네일: 아직 없음"].filter(Boolean).join("\n"), 3);
+  // 카드뉴스 소개글(인스타 캡션)과 릴스 소개글은 따로
+  h("▶ 인스타그램 (카드뉴스 · 릴스)");
+  item("카드뉴스 소개글 (인스타 캡션)", u.insta_caption || "", 8);
+  item("릴스 소개글 (릴스 캡션)", u.reels_caption || "아직 없어요. 아래 '릴스 소개글 쓰기'를 누르면 릴스 대본으로 따로 써요.", 8);
+  {
+    const rb = document.createElement("button"); rb.type = "button"; rb.textContent = u.reels_caption ? "릴스 소개글 다시 쓰기" : "릴스 소개글 쓰기";
+    const rs = document.createElement("span"); rs.className = "hint";
+    rb.addEventListener("click", async () => {
+      rb.disabled = true; rs.textContent = "쓰는 중… (1분 안팎)";
+      try {
+        const res = await fetch("/api/reels-caption", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ folder }) });
+        const log = await res.text();
+        if (!res.ok || !/\[폴더\]/.test(log)) throw new Error((log.match(/\[멈춤\][^\n]*|오류[^\n]*/) || ["끝까지 쓰지 못했어요."])[0]);
+        rs.textContent = "다 썼어요."; window.uploadBox(folder, box, head);
+      } catch (e) { rs.textContent = "멈췄어요: " + (e.message || e); rb.disabled = false; }
+    });
+    const row = document.createElement("div"); row.className = "actions"; row.append(rb, rs); box.append(row);
+  }
+  const cardFiles = files.filter(n => /^([a-z]+_)?\d{4}_\d{2}_\d{2}_\d+\.png$/.test(n));
+  const reelsFile = files.find(n => /^\w*reels.*\.mp4$/.test(n));
+  item("카드뉴스 올릴 파일", cardFiles.length ? cardFiles.join("\n") : "아직 없음 (카드뉴스를 만들면 나와요)", 4);
+  item("릴스 올릴 파일 (인스타는 아래 버튼 · 네이버는 직접)", reelsFile || "아직 없음 (릴스를 만들면 나와요)", 1);
+  // 인스타에 올리기: 사용자가 위 카드·소개글을 확인하고 누를 때만, 한 번 더 묻고 올린다
+  {
+    const row = document.createElement("div"); row.className = "actions";
+    const st = document.createElement("span"); st.className = "hint";
+    const mk = (kind, label, ready) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "primary"; b.textContent = label; b.disabled = !ready;
+      b.addEventListener("click", async () => {
+        if (!confirm(`정말 인스타에 ${kind === "cards" ? "카드뉴스" : "릴스"}를 올릴까요? 올리면 바로 공개돼요.`)) return;
+        b.disabled = true; st.textContent = "올리는 중… (카드뉴스 1분 안팎, 릴스 2~4분)";
+        try {
+          let res = await fetch("/api/insta-post", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ folder, kind }) });
+          let log = await res.text();
+          // 이미 올린 것을 고쳐서 다시 올릴 때: 한 번 더 묻고 올린다. 예전 게시물은 인스타가 프로그램으로 못 지우게 해 둠
+          if (/\[멈춤\] 이미 올렸어요/.test(log)) {
+            if (!confirm("이미 인스타에 올린 게 있어요. 지금 것을 새 게시물로 한 번 더 올릴까요?\n(예전 게시물은 인스타 앱에서 직접 지워 주세요)")) { st.textContent = "다시 올리지 않았어요."; b.disabled = false; return; }
+            st.textContent = "다시 올리는 중… (카드뉴스 1분 안팎, 릴스 2~4분)";
+            res = await fetch("/api/insta-post", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ folder, kind, again: true }) });
+            log = await res.text();
+          }
+          const done = log.match(/\[완료\][^\n]*/), stop = log.match(/\[멈춤\][^\n]*|\[오류\][^\n]*/);
+          if (!res.ok || !done) throw new Error(stop ? stop[0] : (log.trim().split("\n").pop() || "올리지 못했어요."));
+          st.textContent = done[0].replace("[완료] ", "");
+        } catch (e) { st.textContent = "멈췄어요: " + (e.message || e); b.disabled = false; }
+      });
+      return b;
+    };
+    // 인스타에 릴스도
+    row.append(mk("cards", "📤 인스타에 카드뉴스 올리기", cardFiles.length > 0 && !!u.insta_caption),
+               mk("reels", "📤 인스타에 릴스 올리기", !!reelsFile && !!u.reels_caption), st);
+    box.append(row);
+  }
+  const ob = document.createElement("button"); ob.type = "button"; ob.className = "primary"; ob.textContent = "📂 올릴 파일 폴더 열기";
+  // 파일을 골라 여는 방식(/select)은 윈도우에서 조용히 실패할 때가 있어 폴더 자체를 열고 결과를 보여 준다 (2026-11-05 "올릴 파일 폴더 열기가 안된다")
+  const msg = document.createElement("span"); msg.className = "hint";
+  ob.addEventListener("click", async () => {
+    msg.textContent = "여는 중…";
+    try {
+      const d = await (await fetch("/api/open-folder", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ path: u.folder_path }) })).json();
+      msg.textContent = d.error || ("열었어요: " + d.path + " (창이 안 보이면 작업 표시줄의 탐색기를 눌러 보세요)");
+    } catch { msg.textContent = "폴더를 열지 못했어요. 웹 서버가 켜져 있는지 확인해 주세요."; }
+  });
+  const r = document.createElement("div"); r.className = "actions"; r.append(ob, msg); box.append(r);
+};
+// ── 사용자-OpenAI 대화 ──
+(() => {
+  const log = $("chat-log"), inp = $("chat-in"), sendBtn = $("chat-send"), st = $("chat-status");
+  const stopBtn = $("chat-stop"), memoBtn = $("chat-to-memo"), clearBtn = $("chat-clear");
+  let msgs = [], session = String(Date.now()), ctl = null, busy = false;
+
+  const chatAI = () => "OpenAI";   // 대화 상대는 OpenAI 하나뿐
+  function bubble(role, text, ai) {
+    const d = document.createElement("div");
+    d.className = "chat-msg " + (role === "user" ? "me" : "ai");
+    const b = document.createElement("b"); b.textContent = role === "user" ? "사용자" : (ai || "OpenAI");
+    const sp = document.createElement("span"); sp.textContent = text;
+    d.append(b, sp); log.append(d); log.scrollTop = log.scrollHeight;
+    return sp;
+  }
+  const chatContext = () => ({
+    kw: $("d-kw").value.trim(),
+    title: ($("title-edit").value || $("d-title").value || "").trim(),
+    body: bodyOf(lastText || ""),
+    body_memo: bodyMemoOf(),
+  });
+  async function talk(mode, onText) {
+    let res;
+    try {
+      res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ session, mode, ai: chatAI(), messages: msgs, context: chatContext() }), signal: ctl?.signal });
+    } catch (e) {
+      if (e.name === "AbortError") throw e;
+      throw new Error("로컬 서버에 연결이 안 돼요. server.py가 켜져 있는지 확인해 주세요.");
+    }
+    if (!res.ok) throw new Error(await res.text());
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    let text = "";
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      text += dec.decode(value, { stream: true });
+      onText(text);
+    }
+    text += dec.decode();
+    const m = text.match(/(?:^|\n\n)\[오류\] ([^\n]*)$/);
+    if (m) { const err = new Error(m[1]); err.partial = text; throw err; }
+    return text;
+  }
+  function setBusy(on) {
+    busy = on;
+    sendBtn.disabled = on; memoBtn.disabled = on; clearBtn.disabled = on; stopBtn.hidden = !on;
+  }
+
+  sendBtn.addEventListener("click", async () => {
+    const t = inp.value.trim();
+    if (!t || busy) return;
+    msgs.push({ role: "user", text: t });
+    bubble("user", t); inp.value = "";
+    const ai = chatAI();
+    const span = bubble("assistant", "…", ai);
+    setBusy(true); st.textContent = ai === "세 AI" ? "세 AI가 각자 찾아보고 토론하는 중이에요. 결론만 보여 드려요 (3~6분)…" : ai + "가 자료를 읽고 답하는 중이에요…";
+    ctl = new AbortController();
+    try {
+      const reply = await talk("chat", x => { span.textContent = x; log.scrollTop = log.scrollHeight; });
+      msgs.push({ role: "assistant", text: reply.trim(), ai });
+      st.textContent = "";
+    } catch (e) {
+      if (e.name === "AbortError") { span.textContent += "\n(멈췄어요)"; st.textContent = "멈췄어요."; }
+      else { if (e.partial) span.textContent = e.partial; st.textContent = "대화가 안 됐어요: " + e.message; }
+    } finally { setBusy(false); }
+  });
+
+  stopBtn.addEventListener("click", () => ctl?.abort());
+
+  memoBtn.addEventListener("click", async () => {
+    if (busy) return;
+    if (!msgs.some(m => m.role === "user")) { st.textContent = "먼저 OpenAI와 이야기를 나눠 주세요."; return; }
+    setBusy(true); st.textContent = "대화를 메모로 정리하는 중이에요…";
+    ctl = new AbortController();
+    try {
+      const out = (await talk("memo", t => st.textContent = "대화를 메모로 정리하는 중이에요… (" + t.length + "자)")).trim();
+      if (!out) { st.textContent = "정리할 내용이 없어요."; return; }
+      const m = $("d-body-memo");
+      m.value = m.value.trim() ? m.value.replace(/\s+$/, "") + "\n\n" + out : out;
+      m.dispatchEvent(new Event("input", { bubbles: true }));
+      m.scrollIntoView({ block: "center" }); m.focus();
+      st.textContent = "아래 '본문에 넣고 싶은 내용' 칸에 넣었어요. 읽어 보고 고쳐 주세요.";
+    } catch (e) {
+      st.textContent = e.name === "AbortError" ? "멈췄어요." : "메모로 정리하지 못했어요: " + e.message;
+    } finally { setBusy(false); }
+  });
+
+  clearBtn.addEventListener("click", () => {
+    if (busy) return;
+    msgs = []; session = String(Date.now()); log.textContent = "";
+    st.textContent = "새 대화를 시작해요. 앞 대화는 오늘 대화 파일에 그대로 남아 있어요.";
+  });
+
+  inp.addEventListener("keydown", e => {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !e.isComposing) { e.preventDefault(); sendBtn.click(); }
+  });
+
+  // 새로고침하면 대화창은 비운다. 칸들은 clearRestored()가 비운다. 나눈 대화는 content/대화/ 파일에만 남는다.
+})();
+
+</script>
