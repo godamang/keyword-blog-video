@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# 파일 역할: 원고에 맞는 이미지 제작, 기존 이미지 재사용, 결과 검사를 담당한다.
 """카드뉴스·유튜브 그림과 유튜브 썸네일을 OpenAI 그림 API(automation/openai_api.py)로 그려
 날짜 폴더 안 images/ (config.WORK_DIR) 에 바로 저장한다. 대본의 장면에 맞춰 그린다.
 
@@ -151,6 +152,7 @@ def thumb_order(tag: str, line1: str, line2: str, keyword: str = "") -> str:
 PRE_DIR = YT_THUMB_DIR / "블로그와같이"
 
 
+# 블로그 파일 이름에서 미리 생성할 썸네일 경로를 정한다.
 def pre_thumb(blog_name: str) -> Path:
     return PRE_DIR / (Path(blog_name).stem + ".png")
 
@@ -169,6 +171,7 @@ def thumb_note(text: str) -> str:
     return f"기준={YT_THUMB_STYLE_VERSION}\n{text.strip()}"
 
 
+# 저장된 썸네일의 문구가 현재 문구와 일치하는지 확인한다.
 def current_pre_thumb(path: Path, text: str) -> bool:
     note = path.with_suffix(".txt")
     if not path.exists() or not note.exists():
@@ -233,12 +236,14 @@ SCENE_KEYS = ("노트북", "발표", "전화", "친구", "가족", "전문가", 
               "집", "야외", "가게", "음식", "자동차", "지도")
 
 
+# 두 장면 설명의 낱말 유사도를 계산한다.
 def _scene_score(a: str, b: str) -> float:
     ba, bb = _bigrams(a), _bigrams(b)
     ka, kb = {k for k in SCENE_KEYS if k in a}, {k for k in SCENE_KEYS if k in b}
     return len(ba & bb) / max(1, len(ba | bb)) + 0.15 * len(ka & kb)
 
 
+# 문자열에서 연속된 두 글자 단위의 집합을 만든다.
 def _bigrams(s: str) -> set:
     s = re.sub(r"[\s,.·()]", "", s or "")
     return {s[i:i + 2] for i in range(len(s) - 1)}
@@ -308,6 +313,7 @@ def fill_from_similar(folder: Path, names: list, min_score: float = REUSE_FALLBA
         return []
     plan = {g["name"]: g for g in json.loads(plan_f.read_text(encoding="utf-8"))}
     md5_cache = {}
+    # 파일 내용의 해시를 계산하고 같은 파일의 결과를 재사용한다.
     def _md5(p: Path) -> str:
         if p not in md5_cache:
             md5_cache[p] = hashlib.md5(p.read_bytes()).hexdigest()
@@ -460,6 +466,7 @@ def _busy_alive(busy: Path) -> bool:
         return False
 
 
+# 명령행 옵션을 읽고 이 파일의 주요 작업을 실행한다.
 def main():
     ap = argparse.ArgumentParser(description="대본에 맞춰 카드뉴스·유튜브 그림과 썸네일 그리기")
     ap.add_argument("folder", help="원고.md 가 있는 카드뉴스 날짜 폴더")
@@ -552,6 +559,7 @@ def main():
                 text = re.sub(r"^(- 썸네일:.*)$", rf"\1\n- 유튜브 썸네일 사진: {rel}", text, count=1, flags=re.M)
             (folder / "원고.md").write_text(text, encoding="utf-8")
             print(f"  유튜브 썸네일 실제 사진: {rel}" + (" (사진이 없어 그림으로 그려요)" if not photo else ""), flush=True)
+    # 제작할 이미지 종류에 맞는 참고 사진을 선택한다.
     def ref_for(name):
         if name == "썸네일.png":   # 기준 이미지(있으면) + 고른 실제 사진(있으면)
             text = (folder / "원고.md").read_text(encoding="utf-8")
@@ -578,6 +586,7 @@ def main():
             return refs or None
         return None if name == first.name else (first if first.exists() else (same if same.exists() else None))
 
+    # 이미지 제작 작업 한 건을 처리한다.
     def one(job):
         name, order = job
         print(f"  그리는 중: {name}", flush=True)

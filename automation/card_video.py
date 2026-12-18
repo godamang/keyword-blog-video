@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# 파일 역할: 카드 이미지와 음성, 자막을 시간 순서대로 합쳐 영상 파일을 만든다.
 """카드뉴스 그림(1.png, 2.png …)과 읽을 원고로 세로 쇼츠 영상(mp4)과 자막(SRT)을 만든다.
 
 자료/기타/05 쇼츠 실습(대본 → 음성 → 슬라이드 영상 → 자막)을 이 컴퓨터용으로 옮겼다.
@@ -42,6 +43,7 @@ FONT_DIR = "/usr/share/fonts/opentype/noto"
 FONT_NAME = "Noto Sans CJK KR"
 
 
+# FFmpeg 출력에서 파일의 재생 시간을 읽어 초 단위로 반환한다.
 def duration(path: Path) -> float:
     # ffprobe 가 없어서 ffmpeg 가 알려 주는 Duration 줄을 읽는다
     out = subprocess.run([FFMPEG, "-i", str(path)], capture_output=True, encoding="utf-8").stderr
@@ -49,6 +51,7 @@ def duration(path: Path) -> float:
     return int(h) * 3600 + int(m) * 60 + float(s)
 
 
+# 초 단위 시간을 SRT 자막 시간 형식으로 변환한다.
 def srt_time(t: float) -> str:
     ms = round(t * 1000)
     return f"{ms // 3600000:02}:{ms // 60000 % 60:02}:{ms // 1000 % 60:02},{ms % 1000:03}"
@@ -68,6 +71,7 @@ def rate_to_speed(rate: str) -> float:
 ROOT = Path(__file__).resolve().parent.parent
 
 
+# 명령행 옵션을 읽고 이 파일의 주요 작업을 실행한다.
 def main():
     ap = argparse.ArgumentParser(description="카드뉴스 → 음성 쇼츠 영상")
     ap.add_argument("folder", help="1.png… 와 원고.json 이 있는 폴더")

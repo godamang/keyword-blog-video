@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# 파일 역할: 사용자가 확인한 카드뉴스와 릴스를 인스타그램에 게시하고 기록한다.
 """인스타그램에 카드뉴스(여러 장 묶음)·릴스를 공식 API로 올린다.
 사용자가 웹에서 확인하고 '인스타에 올리기'를 눌렀을 때만 실행한다.
 
@@ -36,6 +37,7 @@ CAROUSEL_MAX = 10
 KEYS = {"cards": "인스타 카드뉴스 게시", "reels": "인스타 릴스 게시"}
 
 
+# 진행 메시지를 즉시 출력해 웹 화면에서도 진행 상황을 볼 수 있게 한다.
 def say(msg: str):
     print(msg, flush=True)
 
@@ -51,6 +53,7 @@ def settings() -> dict:
     return out
 
 
+# 게시 API에 요청을 보내고 응답 데이터를 처리한다.
 def _call(method: str, url: str, data: dict = None, headers: dict = None, body: bytes = None, timeout: int = 120) -> dict:
     if data is not None:
         body = urllib.parse.urlencode(data).encode()
@@ -68,6 +71,7 @@ def _call(method: str, url: str, data: dict = None, headers: dict = None, body: 
         raise RuntimeError(msg) from None
 
 
+# 사진을 JPEG 형식으로 변환한다.
 def _jpg(png: Path, tmp: Path) -> Path:
     from PIL import Image
     out = tmp / (png.stem + ".jpg")
@@ -158,6 +162,7 @@ def record(folder: Path, kind: str, link: str):
                             "종류": kind, "주소": link}, ensure_ascii=False) + "\n")
 
 
+# 카드 이미지들을 업로드하고 여러 장짜리 게시물을 만든다.
 def post_cards(media: list, caption: str, cfg: dict) -> str:
     tok, ig, key = cfg["인스타_토큰"], cfg["인스타_계정번호"], cfg.get("imgbb_열쇠", "")
     if not key:
@@ -179,6 +184,7 @@ def post_cards(media: list, caption: str, cfg: dict) -> str:
     return publish(cid, ig, tok)
 
 
+# 동영상 업로드와 게시 완료 확인을 처리한다.
 def post_reels(video: Path, caption: str, cfg: dict) -> str:
     tok, ig = cfg["인스타_토큰"], cfg["인스타_계정번호"]
     data = video.read_bytes()
@@ -207,6 +213,7 @@ def post_reels(video: Path, caption: str, cfg: dict) -> str:
     return publish(cid, ig, tok)
 
 
+# 명령행 옵션을 읽고 이 파일의 주요 작업을 실행한다.
 def main():
     ap = argparse.ArgumentParser(description="인스타 카드뉴스·릴스 올리기 (사용자 확인 뒤)")
     ap.add_argument("folder", help="content/카드뉴스/날짜 폴더")

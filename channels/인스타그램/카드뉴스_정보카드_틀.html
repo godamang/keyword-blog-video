@@ -10,6 +10,7 @@
      릴스 화면(#Np)도 이 틀 — 같은 카드에서 아래 로고 줄만 뺀다. 자막·로고·전화번호는 영상이 카드 아래에 넣는다. -->
 <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
+  /* 카드의 크기, 색상, 글자, 여백을 정의한다. */
   @font-face { font-family: "GmarketSans"; font-weight: 700; src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff") format("woff"); }
   :root { --navy: #232a52; --deep: #10163a; --sun: #f3d34a; --sun-soft: #fff4c2; --cream: #f8f6ea; --blue: #2457d6; --soft: #5b6185; --line: #dcd8c4; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -77,6 +78,7 @@
 <body>
 <div id="root"></div>
 <script>
+// 주소의 번호에 해당하는 카드 데이터를 선택하고 화면에 표시한다.
 // 카드 하나 = {kind: "dark"|"", tag, h, sub, img, photo, q:[], li:[], nums:[{k,v,u}], note, vs:[{h,t},{h,t}], tip, logo, tel}
 // 글자 안의 강조(<b>, <em>, <span class="blue">)는 media_build 가 원고의 **·__ 로 만들어 넣는다.
 const CARDS = window.CARDS || [];

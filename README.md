@@ -8,18 +8,47 @@
 (글·대화·그림·목소리 모든 AI 일은 OpenAI API 하나로 합니다)
 ```
 
-## 실행
+## 실행 방법
+
+프로젝트 폴더에서 터미널을 열고 다음 순서대로 실행합니다.
+
+### 1. 처음 한 번만 설치
 
 ```bash
-cd web && python3 server.py --port 8081      # 브라우저에서 http://localhost:8081
-python3 automation/check.py                  # 고친 뒤 점검
+python3 -m pip install openai pillow imageio-ffmpeg
 ```
 
-- AI는 OpenAI API만 씁니다 (`automation/openai_api.py`): 글·대화는 GPT, 그림은 GPT Image, 목소리는 OpenAI TTS(글을 소리로 읽기).
-- API 열쇠: 환경 변수 `OPENAI_API_KEY`, 또는 `자료/openai_설정.txt` 에 `OPENAI_API_KEY=열쇠` 한 줄 (git에 올리지 않음).
-- 필요한 꾸러미: `pip install openai pillow imageio-ffmpeg`
-- 열쇠가 되는지 확인: `python3 automation/openai_api.py test`
-- 설정값은 `automation/config.py` 한 곳에 있습니다. 자세한 파일 설명은 `automation/README.md`.
+카드뉴스 이미지 캡처에는 Chromium도 필요합니다. AI 기능에는 OpenAI API 설정이 필요합니다. 설정값은 `automation/config.py`에서 관리합니다.
+
+### 2. 웹 서버 켜기
+
+```bash
+./서버켜기.sh
+```
+
+또는 코덱스 없이 직접 실행합니다.
+
+```bash
+python3 web/server.py --port 8081
+```
+
+브라우저에서 [http://localhost:8081](http://localhost:8081)을 엽니다. 직접 실행한 서버를 끄려면 실행 중인 터미널에서 Ctrl+C를 누릅니다.
+
+### 3. 웹 화면에서 작업하기
+
+1. 키워드를 입력하고 글의 방향을 정합니다.
+2. 제목과 본문을 작성하고 수정한 다음 저장합니다.
+3. 저장한 글을 선택해 썸네일과 영상 대본, 카드뉴스 원고를 만듭니다.
+4. 원고를 확인한 뒤 그림을 만들고, 그림을 확인한 뒤 카드뉴스와 영상을 제작합니다.
+5. 결과물을 확인하고 필요한 채널에 게시합니다.
+
+### 4. 코드 점검
+
+```bash
+python3 automation/check.py
+```
+
+문법과 설정을 확인하며 AI 호출은 하지 않습니다. 각 자동화 파일의 실행 예시는 [automation/README.md](automation/README.md)에 있습니다.
 
 ## 폴더
 

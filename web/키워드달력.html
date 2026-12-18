@@ -1,3 +1,4 @@
+<!-- 웹 서버가 제공하는 작업 화면. HTML은 입력칸과 버튼, CSS는 모양, JavaScript는 API 연결과 화면 갱신을 담당한다. -->
 <title>키워드로 블로그·영상 만들기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -218,6 +219,7 @@ details.fold .writer { border: 0; padding: 0; background: transparent; }
 <div class="wrap">
   <header class="app-head"><h1>키워드로 블로그·영상 만들기</h1><p class="lede">키워드 → 블로그 글 → 유튜브 대본·카드뉴스·릴스 → 그림·목소리·영상 → 인스타그램</p></header>
   <!-- 화면 순서 정리: ① 키워드 → ② 글 방향 메모 → ③ 제목 → 본문. 버튼·칸 id는 그대로 -->
+  <!-- 1단계: 사용자가 대표 키워드를 입력하고 선택한다. -->
   <section class="writer direct" id="direct" aria-labelledby="direct-title">
     <h3 id="direct-title"><span class="step-no">1</span>키워드 넣기</h3>
     <div class="field">
@@ -227,6 +229,7 @@ details.fold .writer { border: 0; padding: 0; background: transparent; }
     </div>
   </section>
 
+  <!-- 2단계: 글의 방향과 참고 자료를 정리한다. -->
   <section class="writer" id="direction" aria-labelledby="direction-title">
     <h3 id="direction-title"><span class="step-no">2</span>글 방향 정하기 <small>(모두 선택 — 비워 두면 알아서 정해요)</small></h3>
     <details class="inner" id="chat-box" open>
@@ -284,6 +287,7 @@ details.fold .writer { border: 0; padding: 0; background: transparent; }
     </div>
   </section>
 
+  <!-- 3단계: 제목과 본문을 작성하고 결과를 확인한다. -->
   <section class="writer" id="writer" aria-labelledby="writer-title">
     <h3 id="writer-title"><span class="step-no">3</span>제목 고르고 본문 쓰기</h3>
     <div class="picked-topic" id="picked">
@@ -334,6 +338,7 @@ details.fold .writer { border: 0; padding: 0; background: transparent; }
   <details class="fold" open>
     <summary>같은 주제로 유튜브 · 카드뉴스 · 릴스 만들기 <small>블로그 글을 다 쓴 뒤</small></summary>
     <div class="fold-body">
+  <!-- 저장된 블로그 글을 바탕으로 썸네일과 영상 원고를 만든다. -->
   <section class="writer followup" id="followup" aria-labelledby="followup-title">
     <h3 id="followup-title">같은 주제로 이어 만들기 — 유튜브 · 카드뉴스 · 릴스</h3>
     <!-- 사용자가 쓴 제목·본문을 바로 넣고 이어 가기 -->
@@ -456,6 +461,7 @@ details.fold .writer { border: 0; padding: 0; background: transparent; }
   <details class="fold" id="media-fold">
     <summary>카드뉴스 · 유튜브 영상 만들기 <small>날짜 폴더 하나로 한 번에</small></summary>
     <div class="fold-body">
+  <!-- 제작 폴더 선택, 원고 확인, 미디어 결과와 업로드 정보 표시 영역. -->
   <section class="writer" id="media" aria-labelledby="media-title">
     <h3 id="media-title">카드뉴스 · 유튜브 영상 · 블로그 그림</h3>
     
@@ -512,7 +518,7 @@ details.fold .writer { border: 0; padding: 0; background: transparent; }
     </div>
     <pre class="draft media-log" id="media-log" hidden></pre>
     <div id="media-out"></div>
-    <p class="review-note">영상 목소리는 아직 시험용이에요. Azure 목소리로 바꾸기 전에는 유튜브에 올리지 마세요.</p>
+    <p class="review-note">영상 목소리는 OpenAI TTS로 만들어요. 게시하기 전에 음성과 자막을 확인하세요.</p>
   </section>
     </div>
   </details>
@@ -521,6 +527,7 @@ details.fold .writer { border: 0; padding: 0; background: transparent; }
 
 </div>
 
+<!-- 생성된 그림의 미리 보기와 다시 그리기 요청을 처리하는 대화 상자. -->
 <dialog id="pic-pop" aria-labelledby="pic-pop-title">
   <!-- 창이 길어도 늘 보이는 닫기 -->
   <button type="button" id="pic-x" aria-label="닫기">✕ 닫기</button>
@@ -635,6 +642,7 @@ const goBtn = $("go"), stopBtn = $("stop"), copyBtn = $("copy"), copyTitleBtn = 
 const statusEl = $("status"), draftEl = $("draft"), statsEl = $("stats");
 let writingP = null;        // 지금 쓰는 글의 주제 정보 (글자 수·키워드 횟수 표시용)
 
+// 현재 선택된 키워드의 정보를 가져온다.
 function pickedItem() {
   if (!picked) return null;
   return picked.custom;
@@ -728,6 +736,7 @@ function titleNotes(step) {
   return s;
 }
 
+// 글 방향과 사용자 메모를 합쳐 작성 단계별 AI 요청문을 만든다.
 function buildPrompt(p, memo, step = { stage: "titles" }) {
   const tm = titleMemoOf();
   const tail = step.stage === "titles" ? titleNotes(step) + "\n" + FORMAT_TITLES : `[1단계에서 정한 것 — 그대로 따를 것]
@@ -756,6 +765,7 @@ ${tail}`;
 }
 
 // [제목 후보]의 1번(가장 강력한 제목)과 그 이유를 꺼낸다.
+// AI 응답에서 제목 후보를 분리한다.
 function titlesOf(text) {
   const one = text.match(/\[제목\]\s*\n\s*([^\n]+)/);
   if (one) return [{ title: one[1].replace(/^\s*\d+[.)]\s*/, "").trim(), why: "직접 고른 제목" }];
@@ -797,6 +807,7 @@ function bodyOf(text) {
 // 글자 수·키워드는 실제로 읽히는 글만 센다: [📸 이미지: …]·[실제 사례 필요: …] 같은 안내 줄은 뺀다 (SEO 기준)
 const textOf = text => bodyOf(text).replace(/\[[^\]\n]*\]/g, "");
 
+// 작성 중인 글의 글자 수와 기준 충족 상황을 화면에 표시한다.
 function updateStats(text, done) {
   if (quiet || !bodyOf(text)) { statsEl.hidden = true; return; }
   const body = textOf(text);
@@ -1536,6 +1547,7 @@ async function ytFolderOf() {
 }
 // which: "script"(유튜브 대본 칸만) / "cards"(릴스·카드뉴스 칸만) / 없으면 둘 다. 숨긴 칸은 저장하지 않는다
 // 칸을 숨기면 "유튜브 대본만 보여" 헷갈려서 세 칸은 늘 다 보여 주고, 누른 버튼 쪽으로만 화면을 옮긴다
+// 선택한 원고 편집 영역을 열고 내용을 표시한다.
 function showEdit(d, which) {
   $("yt-draft").hidden = true;
   $("yt-edit-script-box").hidden = false; $("yt-edit-card-box").hidden = false;
@@ -1990,6 +2002,7 @@ $("fu-src").addEventListener("change", async e => {
   fuUpdate();
 });
 loadFuSrc();
+// 현재 바탕 글에 따라 이어 만들기 화면의 버튼과 정보를 새로 표시한다.
 function fuUpdate() {
   const ready = !!(srcText() && bodyOf(srcText()));
   $("fu-body").setAttribute("aria-disabled", ready ? "false" : "true");
@@ -2528,6 +2541,7 @@ window.uploadBox = async (folder, box, head) => {
   let msgs = [], session = String(Date.now()), ctl = null, busy = false;
 
   const chatAI = () => "OpenAI";   // 대화 상대는 OpenAI 하나뿐
+  // 대화 메시지 한 건을 화면에 추가하고 마지막 메시지로 스크롤한다.
   function bubble(role, text, ai) {
     const d = document.createElement("div");
     d.className = "chat-msg " + (role === "user" ? "me" : "ai");

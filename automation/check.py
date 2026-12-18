@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# 파일 역할: 외부 AI 호출 없이 소스 문법과 프로젝트 설정을 검사한다.
 """
 고친 뒤 한 번 돌리는 점검 — 서로 어긋난 곳이 없는지 본다.
 
@@ -23,11 +24,13 @@ import config  # noqa: E402
 problems = []
 
 
+# 발견한 문제를 목록에 추가하고 화면에 표시한다.
 def bad(msg):
     problems.append(msg)
     print("[문제]", msg)
 
 
+# 프로젝트 기준 상대 경로의 텍스트를 읽는다.
 def read(rel):
     return (ROOT / rel).read_text(encoding="utf-8")
 

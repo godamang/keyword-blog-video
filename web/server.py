@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# 파일 역할: 브라우저 요청을 받아 원고 작성, 저장, 미디어 제작 기능에 연결하는 웹 서버다.
 """
 키워드로 블로그·영상 만들기 — 로컬 서버.
 
@@ -56,10 +57,13 @@ def docs_script() -> str:
     return "<script>window.CFG = " + json.dumps(nums, ensure_ascii=False).replace("</", "<\\/") + ";</script>"
 
 
+# HTTP GET과 POST 요청을 처리하는 서버 클래스다.
 class Handler(BaseHTTPRequestHandler):
+    # HTTP 요청 기록을 시간과 함께 출력한다.
     def log_message(self, fmt, *args):
         print(f"[{self.log_date_time_string()}] {fmt % args}")
 
+    # 문자열을 UTF-8로 인코딩해 HTTP 응답으로 보낸다.
     def send_text(self, code, text, ctype="text/plain; charset=utf-8"):
         body = text.encode("utf-8")
         self.send_response(code)
@@ -68,9 +72,11 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    # 파이썬 데이터를 JSON 응답으로 변환한다.
     def send_json(self, data):
         self.send_text(200, json.dumps(data, ensure_ascii=False), "application/json; charset=utf-8")
 
+    # HTTP 요청 본문을 읽고 JSON 데이터로 변환한다.
     def read_json(self) -> dict:
         n = int(self.headers.get("Content-Length") or 0)
         try:
@@ -78,6 +84,7 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError:
             return {}
 
+    # 화면, 파일, 조회 API 요청을 주소에 따라 처리한다.
     def do_GET(self):
         if self.path in ("/", "/index.html", "/new"):   # /new: 예전 미리보기 주소 (같은 화면)
             # 매번 파일을 읽어서, 페이지를 고치면 서버를 다시 켜지 않고 새로고침만 하면 된다.
@@ -137,6 +144,7 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.send_text(404, "없는 주소예요.")
 
+    # 원고 작성, 저장, 수정, 제작 등 요청을 주소에 따라 처리한다.
     def do_POST(self):
         if self.path == "/api/insta-post":
             # 인스타에 카드뉴스·릴스 올리기 — 사용자가 화면에서 확인하고 누를 때만
@@ -363,6 +371,7 @@ class Handler(BaseHTTPRequestHandler):
 {(data.get("body") or "")[:3000]}"""
         system = "[기준]\n" + std + "\n\n[후킹 원리]\n" + hook
 
+        # AI 응답에서 JSON 부분을 찾아 파싱한다.
         def parse(text, ai):
             m = re.search(r"\{.*\}", text, re.S)
             out = (json.loads(m.group(0)).get("ideas") or [])[:5] if m else []
@@ -750,6 +759,7 @@ def media_folders() -> list:
     base = ROOT / daily_marketing.config.CARD_DIR
     out = []
     # 같은 날 _9 다음이 _10 이 되게 숫자로 정렬한다 (글자로 정렬하면 _9 가 _13 보다 위에 와서 최신 폴더가 묻힌다)
+    # 날짜와 순번을 기준으로 폴더 정렬 값을 만든다.
     def order(p):
         m = re.match(r"(.+?)(?:_(\d+))?$", p.name)
         return (m.group(1), int(m.group(2) or 0))
@@ -782,6 +792,7 @@ CONTENT_DIR = ROOT / "content"
 CHANNELS = {"yt": "유튜브"}   # 유튜브 대본(+카드뉴스·릴스)을 만들면 목록에서 빠진다
 
 
+# 블로그 파일 이름이 허용된 형태인지 확인한다.
 def _safe(name: str):
     if not name or "/" in name or "\\" in name or not name.endswith(".md"):
         return None
@@ -789,6 +800,7 @@ def _safe(name: str):
     return f if f.is_file() else None
 
 
+# 저장된 블로그 글에서 본문 영역을 분리한다.
 def _blog_parts(text: str):
     for a, b in ((daily_marketing.BODY_START, daily_marketing.BODY_END), (WEB_BODY_START, WEB_BODY_END)):
         if a in text and b in text:
@@ -928,6 +940,7 @@ def chat_prompt(messages: list, context: dict, mode: str = "chat", ai: str = "Op
     return "\n\n".join(parts)
 
 
+# 아직 작업할 수 있는 저장 원고 목록을 만든다.
 def pending_drafts() -> list:
     import datetime
     recent = (datetime.date.today() - datetime.timedelta(days=14)).isoformat()
@@ -947,12 +960,14 @@ def pending_drafts() -> list:
     return out
 
 
+# 허용된 원고 파일의 내용을 읽는다.
 def read_draft(name: str):
     f = _safe(name)
     d = _blog_parts(f.read_text(encoding="utf-8")) if f else None
     return dict(d, file=name) if d else None
 
 
+# 웹 원고에서 대괄호로 표시된 항목 내용을 추출한다.
 def _web_section(text: str, name: str) -> str:
     m = re.search(rf"^\[{name}\]\s*\n(.*?)(?=^\[[^\]\n]+\]\s*$|\Z)", text, re.M | re.S)
     # 자료를 찾으며 쓴 작가가 끝에 덧붙이는 설명은 글이 아니므로 뺀다
@@ -986,6 +1001,7 @@ def save_web_draft(data: dict, text: str) -> str:
 
 
 
+# 명령행 옵션을 읽고 이 파일의 주요 작업을 실행한다.
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8080)

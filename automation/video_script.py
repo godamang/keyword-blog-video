@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# 파일 역할: 블로그 원문을 유튜브 대본과 카드뉴스, 릴스 원고로 바꾼다.
 """블로그 글 하나로 유튜브 대본(12챕터, 3~4분)과 같은 뼈대의 카드뉴스 원고·릴스 대본을 쓰고 저장한다.
 쓴 원고는 금칙어·그림 수·대본 길이만 확인한다. 내용은 사용자가 읽고 확인한다.
 
@@ -75,6 +76,7 @@ def script_len(yt_part: str) -> int:
     return len(re.sub(r"\s", "", body))
 
 
+# 대본 길이가 블로그 원문 기준 범위에 맞는지 검사한다.
 def len_issue(yt_part: str, blog: str) -> list:
     lo, hi = yt_len(blog)
     n = script_len(yt_part)
@@ -87,6 +89,7 @@ def len_issue(yt_part: str, blog: str) -> list:
 MARK_YT, MARK_CARD, MARK_END = "<<<유튜브 대본>>>", "<<<카드 원고>>>", "<<<끝>>>"
 
 
+# 진행 메시지를 즉시 출력해 웹 화면에서도 진행 상황을 볼 수 있게 한다.
 def say(msg: str):
     print(msg, flush=True)
 
@@ -95,6 +98,7 @@ def say(msg: str):
 VIDEO_FACTS = []
 
 
+# 영상 작성에 사용할 참고 자료를 모은다.
 def video_context() -> str:
     parts = []
     for rel in VIDEO_FACTS:
@@ -113,6 +117,7 @@ def standards() -> str:
 
 
 # 기준 문서·참고 자료는 프롬프트가 아니라 시스템 지시로 (대본 → 고쳐 쓰기 → 카드뉴스가 같은 자료를 캐시로 읽는다, 2026-11-10)
+# 영상 작성 기준과 참고 자료를 시스템 지시로 구성한다.
 def video_system() -> str:
     std, facts = standards(), video_context()
     return ("[기준 문서 — 반드시 지킬 것]\n\n" + (std or "(기준 문서 없음 — 일반적인 원칙으로 쓴다)")
@@ -247,6 +252,7 @@ FORMAT = f"""[출력 형식 — 이 모양을 그대로. 다른 말 없이 아�
 {MARK_END}"""
 
 
+# 블로그 원문을 영상과 카드 원고로 변환할 AI 요청문을 만든다.
 def build_prompt(blog: str, topic: str) -> str:
     return f"""당신은 유튜브·카드뉴스 작가입니다. 아래 블로그 글을 바탕으로
 ① 유튜브 가로 영상 대본(3~4분, 챕터 {CHAPTERS}개)과 ② 그 대본을 줄인 인스타 카드뉴스 원고({CARDS}장)·릴스 대본({CARDS}줄)을 한 번에 쓰세요.
@@ -299,6 +305,7 @@ def build_prompt(blog: str, topic: str) -> str:
 {blog}"""
 
 
+# 발견된 문제와 수정 방향을 AI 요청문에 넣는다.
 def build_revise_prompt(first_prompt: str, draft: str, issues: list) -> str:
     fixes = "\n".join(f"- {i.get('quote', '')} → {i.get('fix', '')}" for i in issues) or "- 형식을 맞춰 다시 쓰기"
     return f"""{first_prompt}
@@ -333,6 +340,7 @@ def blog_parts(path: Path):
     return (title.group(1).strip() if title else path.stem), body
 
 
+# 날짜별 제작 결과를 저장할 폴더 경로를 준비한다.
 def new_folder(date: str) -> Path:
     base = ROOT / config.CARD_DIR
     d, n = base / date, 2
@@ -345,6 +353,7 @@ def new_folder(date: str) -> Path:
 
 # 카드 제목 = 릴스 문장
 # AI가 둘을 따로 쓰면 12줄 중 1줄만 같게 나온 일이 있어서(11-03 시험), 쓴 뒤에 카드 제목을 릴스 줄에 그대로 옮긴다.
+# 카드 제목과 릴스 대본 문장을 일치시킨다.
 def sync_reels(card: str) -> str:
     if "## 릴스 대본" not in card:
         return card
@@ -361,6 +370,7 @@ def sync_reels(card: str) -> str:
     return f"{pre}## 릴스 대본{first}\n{body}{sep}{more}"
 
 
+# 작성 결과를 날짜별 폴더와 파일에 저장한다.
 def save(date: str, blog_path: Path, title: str, yt: str, card: str, r: dict, log: list) -> Path:
     base = re.sub(r"^\d{4}-\d{2}-\d{2}_네이버블로그_", "", blog_path.stem) if blog_path else "주제"
     yt_path = ROOT / "content" / f"{date}_유튜브_{base}.md"
@@ -427,6 +437,7 @@ def _draft(ask, prompt: str, body: str, who: str = "OpenAI"):
     return parts, issues, log
 
 
+# 블로그 원문에서 영상 및 카드 원고 작성 과정을 실행한다.
 def run(blog_path: Path = None, blog_text: str = "", topic: str = "", date: str = "") -> Path:
     date = date or datetime.date.today().isoformat()
     if blog_path:
@@ -472,6 +483,7 @@ def run(blog_path: Path = None, blog_text: str = "", topic: str = "", date: str 
 CARD_FORMAT = f"## 카드 ({CARDS}장)" + FORMAT.split(f"## 카드 ({CARDS}장)", 1)[1].split(MARK_END, 1)[0]
 
 
+# 확정 영상 대본으로 카드뉴스와 릴스를 작성할 요청문을 만든다.
 def build_cards_prompt(script: str, title: str) -> str:
     return f"""당신은 카드뉴스·릴스 작가입니다. 아래 유튜브 대본은 사용자가 직접 고쳐 확정한 최종본입니다.
 이 대본으로 인스타 카드뉴스 원고({CARDS}장)·인스타 캡션·릴스 대본({CARDS}줄)을 새로 쓰세요.
@@ -550,6 +562,7 @@ def with_captions(text: str) -> str:
 
 
 # ───────────────── 릴스 캡션만 쓰기 ─────────────────
+# 릴스 소개글을 작성하기 위한 요청문을 만든다.
 def build_reels_caption_prompt(title: str, cards: str, reels: str, insta: str) -> str:
     return f"""당신은 인스타 릴스 작가입니다. 아래 릴스 대본({CARDS}줄)과 카드뉴스 원고로 **릴스에 붙일 소개글(캡션) 하나만** 쓰세요.
 - 카드뉴스 캡션(아래 [카드뉴스 캡션])과 같은 글이 되면 안 됩니다. 릴스 30초의 흐름(질문 → 이 글의 답 → 마무리 안내)을 따라가는 짧은 글입니다.
@@ -619,6 +632,7 @@ def rewrite_reels_caption(folder: Path) -> Path:
 
 # ───────────────── 유튜브 대본만 다시 쓰기 ─────────────────
 # 유튜브 대본과 카드뉴스 원고를 따로 다시 쓰기 — 카드 원고는 그대로 두고 대본만 블로그 글로 새로 쓴다.
+# 저장된 원고를 읽어 유튜브 대본 다시 쓰기를 실행한다.
 def rewrite_script(folder: Path) -> Path:
     text = (folder / "원고.md").read_text(encoding="utf-8")
     m_blog = re.search(r"^- 블로그 글:\s*(\S+)", text, re.M)
@@ -658,6 +672,7 @@ def rewrite_script(folder: Path) -> Path:
     return folder
 
 
+# 명령행 옵션을 읽고 이 파일의 주요 작업을 실행한다.
 def main():
     ap = argparse.ArgumentParser(description="블로그 글 → 유튜브 대본 + 카드뉴스 원고 + 릴스 대본 (요약)")
     ap.add_argument("blog", nargs="?", help="content/ 안의 블로그 글 파일")

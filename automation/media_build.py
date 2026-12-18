@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# 파일 역할: 승인된 원고를 읽어 그림, 카드뉴스, 영상, 썸네일을 단계별로 제작한다.
 """카드뉴스 날짜 폴더 하나로 그림 → 카드뉴스 → 블로그 썸네일 → 유튜브 영상 → 릴스를 한 번에 만든다.
 
 카드뉴스·영상 만드는 순서를 프로그램으로 옮겼다. 콘솔과 웹(/api/media-build)이 같은 이 파일을 쓴다.
@@ -30,12 +31,14 @@ TEL = getattr(config, "TEL", "")   # 마지막 카드·릴스 장면에 넣을 �
 PIC = config.WORK_DIR   # 날짜 폴더 안 만들기 재료 자리
 
 
+# 진행 메시지를 즉시 출력해 웹 화면에서도 진행 상황을 볼 수 있게 한다.
 def say(msg: str):
     print(msg, flush=True)
 
 
 # ───────────────────────── 원고 읽기 ─────────────────────────
 
+# 원고의 지정된 항목 이름에 해당하는 값을 찾는다.
 def header(text: str, key: str) -> str:
     m = re.search(rf"^- {key}:\s*(.+)$", text, re.M)
     return m.group(1).strip() if m else ""
@@ -48,6 +51,7 @@ def pics_approved(text: str) -> str:
     return pics if ok and pics and pics[:10] >= ok[:10] else ""
 
 
+# 원고 안의 강조 표시를 HTML 표시로 변환한다.
 def _inline(s: str, tag: str = "b") -> str:
     # **강조** → <b>강조</b> (제목은 <em>). 카드에 [근거: SRC-000] 같은 표시는 보이지 않게 뺀다
     s = re.sub(r"\s*\[근거[^\]]*\]", "", s)
@@ -278,6 +282,7 @@ Y1부터 Y{len(slots)}까지 모두 채우세요."""
         say("   [오류] OpenAI에게서 장면을 다 받지 못했어요. 버튼을 다시 눌러 주세요.")
         return False
 
+    # 문자열의 연속 공백과 양끝 따옴표를 정리한다.
     def clean(x) -> str:
         return re.sub(r"\s+", " ", str(x or "")).strip().strip('"')
 
@@ -289,6 +294,7 @@ Y1부터 Y{len(slots)}까지 모두 채우세요."""
     return not left
 
 
+# 원고를 바탕으로 이미지 제작 단계를 실행한다.
 def step_images(folder: Path):
     # 실제 사진은 그림과 같이 '그림 확인' 전에 고른다 — 사용자가 그림 창에서 사진까지 보고 확인한다
     t = (folder / "원고.md").read_text(encoding="utf-8")
@@ -316,12 +322,14 @@ def step_images(folder: Path):
 
 # ───────────────────────── 2. 카드뉴스 ─────────────────────────
 
+# 화면 캡처에 사용할 크롬 실행 파일을 찾는다.
 def chrome() -> str:
     found = sorted(glob.glob(str(Path.home() / ".cache/ms-playwright/chromium_headless_shell-*/"
                                 "chrome-headless-shell-linux64/chrome-headless-shell")))
     return found[-1] if found else (shutil.which("chromium") or shutil.which("google-chrome") or "")
 
 
+# 지정한 크기로 HTML 페이지를 캡처하여 이미지로 저장한다.
 def shot(page: Path, out: Path, w: int, h: int, hash_: str = ""):
     exe = chrome()
     if not exe:
@@ -359,6 +367,7 @@ def card_name(i: int, folder: Path) -> str:
     return f"card_{file_date(folder)}_{i:02d}.png"
 
 
+# 카드 데이터를 HTML 틀에 넣어 렌더링용 페이지를 만든다.
 def _page(folder: Path, name: str, template: str, cards: list) -> Path:
     tpl = (ROOT / template).read_text(encoding="utf-8")
     data = "<script>window.CARDS = " + json.dumps(cards, ensure_ascii=False) + ";</script>"
@@ -370,6 +379,7 @@ def _page(folder: Path, name: str, template: str, cards: list) -> Path:
     return page
 
 
+# 원고에 지정된 실제 사진 항목 수를 센다.
 def photo_count(folder: Path) -> int:
     return len(re.findall(r"^- 실제 사진:", (folder / "원고.md").read_text(encoding="utf-8"), re.M))
 
@@ -560,6 +570,7 @@ def plan_photos(folder: Path) -> bool:
 CARD_COUNT = 8   # 카드뉴스·릴스 8장
 
 
+# 카드뉴스 원고를 화면 틀에 맞춰 이미지로 만든다.
 def step_cards(folder: Path):
     say("② 카드뉴스 만들기 (정보 카드형) · 릴스 화면")
     # 카드뉴스는 정보 카드형 틀, 릴스 화면(#Np)도 같은 카드에서 아래 로고 줄만 뺀 것
@@ -672,7 +683,7 @@ def youtube_json(folder: Path, yt_md: Path) -> Path:
                 x["title"] = card_titles[x["chapter"] - 1]
     p = folder / PIC / "유튜브.json"
     p.parent.mkdir(exist_ok=True)
-    p.write_text(json.dumps({"voice": "ko-KR-HyunsuMultilingualNeural", "rate": YT_RATE,
+    p.write_text(json.dumps({"voice": config.OPENAI_TTS_VOICE, "rate": YT_RATE,
                              "cards": [x["lines"] for x in segs],
                              "images": [f"{PIC}/{x['name']}" for x in segs]}, ensure_ascii=False, indent=2),
                  encoding="utf-8")
@@ -682,6 +693,7 @@ def youtube_json(folder: Path, yt_md: Path) -> Path:
     return p
 
 
+# 유튜브 영상 제작용 데이터를 준비하고 영상 합성을 실행한다.
 def step_video(folder: Path):
     say("④ 유튜브 영상 만들기 (가로, 목소리는 시험용) — 몇 분 걸려요")
     text = (folder / "원고.md").read_text(encoding="utf-8")
@@ -697,6 +709,7 @@ def step_video(folder: Path):
     return _video_ok(proc, folder / f"{out}.mp4", start)
 
 
+# 원고에 저장된 썸네일 문구를 바탕으로 그림을 다시 만든다.
 def step_thumb(folder: Path):
     say("썸네일 다시 그리기 (OpenAI) — 원고.md 의 '- 썸네일:' 글자로")
     if subprocess.run([sys.executable, "-u", str(HERE / "openai_images.py"), str(folder), "--only", "썸네일"], check=False).returncode != 0:
@@ -756,6 +769,7 @@ def upload_text(folder: Path) -> dict:
     yt = ROOT / header(text, "유튜브 대본") if header(text, "유튜브 대본") else None
     yt_text = yt.read_text(encoding="utf-8") if yt and yt.is_file() else ""
 
+    # 원고에서 지정한 제목 아래의 내용을 추출한다.
     def part(src: str, name: str) -> str:
         m = re.search(rf"^## {name}[^\n]*\n(.*?)(?=^## |\Z)", src, re.S | re.M)
         return m.group(1).strip() if m else ""
@@ -830,6 +844,7 @@ def _card_titles(cards: str) -> dict:
     return out
 
 
+# 강조용 마크다운 기호를 제거하고 앞뒤 공백을 정리한다.
 def _plain(title: str) -> str:
     return re.sub(r"\*\*", "", title).strip()
 
@@ -868,6 +883,7 @@ def save_script(folder: Path, script: str, reels: str, cards: str = "") -> bool:
     return False
 
 
+# 기존 초안을 보관하고 변경된 대본과 카드 원고를 저장한다.
 def _write_script(folder: Path, p: Path, text: str, yt: Path, script: str, reels: str, cards: str):
     config.keep_draft(p)   # 처음 초안을 남겨 사용자가 고친 것과 비교한다
     if script.strip() and yt.is_file():
@@ -908,6 +924,7 @@ def _write_script(folder: Path, p: Path, text: str, yt: Path, script: str, reels
                      encoding="utf-8")
 
 
+# 원고에서 썸네일 관련 정보를 꺼내 화면에 제공한다.
 def thumb_info(folder: Path) -> dict:
     text = (folder / "원고.md").read_text(encoding="utf-8")
     split = lambda v: [x.strip() for x in (v.split("/") + ["", ""])[:3]]
@@ -949,6 +966,7 @@ def pics_to_redo(folder: Path) -> list:
     return sorted(set(todo), key=lambda n: [int(x) for x in re.findall(r"\d+", n)] or [0])
 
 
+# 블로그 대표 사진 만들기를 실행한다.
 def step_blogthumb(folder: Path):
     say("블로그 대표 사진(썸네일) 만들기")
     import blog_thumb
@@ -987,11 +1005,12 @@ def reels_json(folder: Path):
         return None
     p = folder / PIC / "릴스.json"
     p.parent.mkdir(exist_ok=True)
-    p.write_text(json.dumps({"voice": "ko-KR-HyunsuMultilingualNeural", "rate": YT_RATE, "cards": cards,
+    p.write_text(json.dumps({"voice": config.OPENAI_TTS_VOICE, "rate": YT_RATE, "cards": cards,
                              "images": images, "hold": config.REELS_CARD_SEC}, ensure_ascii=False, indent=2), encoding="utf-8")
     return p
 
 
+# 카드 이미지와 릴스 대본으로 세로 영상을 제작한다.
 def step_reels(folder: Path):
     say("⑤ 릴스 영상 만들기 (세로, 카드 그림으로)")
     if not reels_json(folder):
@@ -1003,6 +1022,7 @@ def step_reels(folder: Path):
     if logo.is_file():
         # 로고 줄 — 전화번호는 마지막 장면에만, 나머지는 로고만
         #
+        # 영상용 카드 페이지를 준비하는 내부 함수다.
         def strip(name: str, tel: bool) -> Path:
             page = folder / PIC / f"{name}.html"
             page.parent.mkdir(exist_ok=True)
@@ -1032,6 +1052,7 @@ b {{ font-family:"GmarketSans",sans-serif; font-weight:700; font-size:60px; colo
 
 
 
+# 선택된 그림에 수정 요청을 적용해 다시 제작한다.
 def redraw(folder: Path, names: str, note: str, style: bool):
     src = folder / "원고.md"
     if style and note:
@@ -1143,6 +1164,7 @@ def collect_outputs(folder: Path) -> list:
     return got
 
 
+# 명령행 옵션을 읽고 이 파일의 주요 작업을 실행한다.
 def main():
     ap = argparse.ArgumentParser(description="유튜브 그림과 영상 제작")
     ap.add_argument("folder", help="content/카드뉴스/YYYY-MM-DD")

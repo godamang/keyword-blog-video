@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# 파일 역할: 네이버 뉴스 검색 요청과 결과 정리를 담당한다.
 """네이버 공식 API — 글쓰기 참고용 최근 뉴스 검색 (NAVER API HUB 뉴스 검색).
 
 키는 자료/naver_api_keys.txt 에 사용자가 넣는다 (git 에 올라가지 않음).
@@ -18,6 +19,7 @@ KEY_FILE = ROOT / "자료" / "naver_api_keys.txt"
 HUB = "https://naverapihub.apigw.ntruss.com"
 
 
+# 네이버 API 요청에 필요한 설정값을 준비한다.
 def keys() -> dict:
     out = {}
     if KEY_FILE.is_file():
@@ -29,6 +31,7 @@ def keys() -> dict:
     return out
 
 
+# 네이버 요청 실패 시 대기한 뒤 다시 시도한다.
 def _call(url: str, headers: dict):
     for wait in (2, 5, 10, None):   # 너무 자주 물으면(429) 잠깐 쉬었다 다시
         req = urllib.request.Request(url, headers=headers)

@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# 파일 역할: 네이버 검색 결과에서 상위 블로그 글을 수집하고 분석한다.
 """
 지금 네이버 블로그 검색 상위 글 읽기 — "이 키워드로 1위 하려면 누구를 이겨야 하나".
 
@@ -18,11 +19,13 @@ BIZ = re.compile(r"공식|센터|스튜디오|문의|예약|official|shop|store|
 OURS = ""   # 내 블로그 아이디 (비워 두면 내 글 표시를 하지 않음)
 
 
+# 사용자 에이전트와 함께 웹 페이지를 요청한다.
 def _get(url, ua):
     req = urllib.request.Request(url, headers={"User-Agent": ua})
     return urllib.request.urlopen(req, timeout=15).read().decode("utf-8", "ignore")
 
 
+# HTML 태그를 제거하고 문자 참조를 원래 문자로 바꾼다.
 def _text(fragment):
     return html.unescape(re.sub(r"<[^>]+>", "", fragment)).strip()
 
@@ -39,6 +42,7 @@ def _body(url):
     }
 
 
+# 키워드로 검색한 상위 블로그 결과를 정리한다.
 def top_posts(keyword, detail=3):
     page = _get("https://search.naver.com/search.naver?ssc=tab.blog.all&query=" + urllib.parse.quote(keyword), UA_PC)
     found = re.findall(

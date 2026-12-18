@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# 파일 역할: 글, 이미지, 음성 생성 요청과 API 사용 기록을 공통 처리한다.
 """
 OpenAI API 호출 — 프로그램의 모든 AI 일(글·대화·그림·그림 보기·목소리)을 이 파일 하나로 부른다.
 
@@ -33,6 +34,7 @@ NAME = "OpenAI"   # 화면·기록에 보이는 AI 이름
 _client = None
 
 
+# OpenAI API 인증에 사용할 키를 확인한다.
 def _key() -> str:
     key = os.environ.get("OPENAI_API_KEY", "").strip()
     if key or not KEY_FILE.is_file():
@@ -43,6 +45,7 @@ def _key() -> str:
     return ""
 
 
+# OpenAI 호출에 필요한 환경을 사용할 수 있는지 확인한다.
 def available() -> bool:
     try:
         import openai  # noqa: F401
@@ -51,6 +54,7 @@ def available() -> bool:
     return bool(_key())
 
 
+# 공통 OpenAI 클라이언트를 준비하고 재사용한다.
 def client():
     global _client
     if _client is None:
@@ -115,6 +119,7 @@ def usage_summary(day: str = None) -> str:
 
 # ───────────────── 글 ─────────────────
 
+# 이미지 파일을 API 입력에 사용할 데이터 형식으로 바꾼다.
 def _image_part(path: Path) -> dict:
     mime = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}.get(Path(path).suffix.lower(), "image/png")
     data = base64.b64encode(Path(path).read_bytes()).decode("ascii")
@@ -147,6 +152,7 @@ def _no_cites(chunks):
         yield strip_cites(buf)
 
 
+# 글과 이미지 입력을 묶어 API 요청 옵션을 구성한다.
 def _request(prompt: str, system: str = None, research: bool = False, model: str = None, images=None) -> dict:
     content = [{"type": "input_text", "text": prompt}] + [_image_part(p) for p in (images or [])]
     req = {"model": model or config.OPENAI_MODEL, "input": [{"role": "user", "content": content}]}

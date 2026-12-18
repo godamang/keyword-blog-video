@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# 파일 역할: 블로그 대표 사진을 고르고 제목 문구를 합성해 썸네일을 저장한다.
 """콘솔과 웹에서 같은 방식으로 네이버 블로그 썸네일을 만든다.
 
 기준 이미지(content/블로그썸네일/blog_thumb_기준.png)와 실제 사진(자료/이미지)은 있으면 쓰고, 없으면 그림으로 그린다.
@@ -107,6 +108,7 @@ def _rotating_photo(context: str, now: datetime = None):
     return choices[number % len(choices)]
 
 
+# 선택한 사진의 상대 경로를 확인하고 실제 파일 경로로 바꾼다.
 def _requested_photo(requested: str) -> Path:
     rel = Path(requested)
     if rel.is_absolute() or ".." in rel.parts:
@@ -205,6 +207,7 @@ def draw(top: list, hook: list, title: str, dest: Path, source_photo) -> Path:
     return dest
 
 
+# 명령행 옵션을 읽고 이 파일의 주요 작업을 실행한다.
 def main():
     ap = argparse.ArgumentParser(description="네이버 블로그 썸네일 만들기")
     ap.add_argument("folder", nargs="?", help="content/카드뉴스/YYYY-MM-DD")
